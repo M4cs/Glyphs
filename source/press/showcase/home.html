@@ -26,19 +26,15 @@
      <div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
      <h1 id="hero-title">Neuron<em>.ttf</em></h1>
      <p class="subtitle">A diffusion model inside a font.</p>
-     <p class="blurb">This picture is a line of text. Replay it to watch the image emerge from noise, or pick a step to see how it changes.</p>
+     <p class="blurb">Each scene is a line of text. Pick one and press Replay to see noise turn into pixel art.</p>
      <div class="actions">
        @@EDIT@@
        <a class="link plain" href="@@PROOF@@">@@CODE@@ Run without JS</a>
      </div>
-     <dl class="specs">
-       <div><dt>Resolution</dt><dd>@@WIDTH@@ × @@HEIGHT@@</dd></div>
-       <div><dt>Subjects</dt><dd>@@SUBJECTS@@</dd></div>
-       <div><dt>Scenes</dt><dd>@@SCENES@@</dd></div>
-       @@ULTRALINK@@
-     </dl>
+     @@EDITIONS@@
    </article>
    <div class="specimen" aria-label="Neuron XL sample viewer" role="group">
+     @@TOPICS@@
      <div class="prompts" translate="no" role="radiogroup" aria-label="Choose a sample prompt" title="Select a prompt with the arrows">
        <div class="terminal" aria-hidden="true">@@CARET@@</div>
        @@PROMPTS@@
@@ -64,7 +60,7 @@
      <h2 id="engine-title">The <em>.ttf</em> game engine</h2>
      <p class="blurb">Every turn in this flight is a character. Play Slipstream, then open Studio to build, test and compile a game of your own.</p>
      <div class="actions"><a href="@@STUDIO@@" class="link solid">@@CODE@@ Open Studio</a><a class="link plain" href="@@FLIGHT@@">@@PLAY@@ Play Slipstream</a></div>
-     <a class="textlink" href="@@FILM@@">Watch the playable trailer @@ARROW@@</a>
+     <a class="textlink" href="@@FILM@@">Watch the Slipstream film @@ARROW@@</a>
    </article>
    <div class="sample">
      <figure>
@@ -95,9 +91,10 @@
    <div>
      <p>A font can join two letters, like <i>f</i> and <i>i</i>, into one shape. These fonts chain thousands of rules together. Each new shape can change what happens next.</p>
      <h3>From noise to pixels</h3>
-     <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. The font uses learned weights and nearby pixels to update the image over @@STEPS@@ steps. The browser draws each pixel as a colored square.</p>
-     <p>@@COMPOSE@@ Neuron’s vocabulary is fixed. Some words point to the same subject. The font can guess or skip unfamiliar words.</p>
+     <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After @@STEPS@@ steps, the noise becomes a picture.</p>
+     <p>@@COMPOSE@@ Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>
      @@CAMERA@@
+     @@EDITIONNOTE@@
      <div class="links"><a href="@@PROOF@@">Inspect Neuron XL @@ARROW@@</a>@@ULTRAPROOF@@<a href="@@CLASSIC@@">Try the original Neuron @@ARROW@@</a></div>
      <h3>From keys to games</h3>
      <p>In Slipstream and Facet, the text supplies the corners of 3D triangles. Font rules rotate them and calculate the width of each row. Earlier games like Recursor II combine hand-built scenes and sprites.</p>

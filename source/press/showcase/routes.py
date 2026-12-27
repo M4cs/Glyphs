@@ -9,7 +9,65 @@ show=Path('showcase').resolve()
 draft='draft' in sys.argv
 site=show/('draft' if draft else 'unpacked' if 'archive' in sys.argv else 'site')
 variants=json.loads((show/('draft-models.json' if draft else 'release-models.json')).read_bytes())
-labs={'neuron' if v['route']=='neuron/' else 'ultra':v for v in variants}
+labs={v['route'].rstrip('/').split('/')[-1]:v for v in variants}
+assert len(labs)==len(variants)
+def inspect_film(origin):
+ # Follow the card as a visitor would. Play, stop and jump to the ending
+ # without a page script, then hold the same tick to compare two inputs.
+ with browser(dict(java_script_enabled=False, reduced_motion='no-preference')) as (bc,errs):
+    p=bc.new_page()
+    p.set_default_timeout(60000)
+    goto(p,origin)
+    jump=p.locator('#engine .textlink')
+    assert 'Slipstream' in jump.inner_text() and jump.evaluate('e=>e.href')==origin+'film/'
+    with p.expect_navigation(): jump.click()
+    p.evaluate("document.fonts.ready.then(()=>true)")
+    assert p.locator('script,canvas,iframe,video').count()==0 and p.title().startswith('Slipstream')
+    game=p.locator('.viewer #display')
+    raw=(site/'film/Slipstream.txt').read_text(encoding='utf8')
+    assert game.text_content()==raw and raw.startswith('xddd')
+    assert p.evaluate("document.fonts.check('1em Cut')")
+    assert p.locator('a[download][href="Slipstream-Cut.mp4"]').count()==1
+    def frame():
+        return p.locator('.viewer figure').screenshot()
+    p.wait_for_timeout(790)
+    first=frame()
+    p.wait_for_timeout(395)
+    assert frame()!=first
+    p.locator('#pause').check()
+    p.wait_for_timeout(150)
+    frozen=frame()
+    p.wait_for_timeout(250)
+    assert frame()==frozen
+    p.locator('#jump').check()
+    assert frame()!=frozen
+    p.locator('#jump').uncheck()
+    p.locator('#again').check()
+    assert p.locator('#pause').is_checked()
+    # Native CSS timing is stepped. Pin a frame during the first bank
+    # to distinguish the edited trajectory from elapsed playback.
+    def bank_frame():
+        pinned='#display{--tick:8!important;font-variation-settings:"PLAY" 8!important}'
+        return p.locator('.viewer figure').screenshot(style=pinned)
+    bank=bank_frame()
+    assert bank_frame()==bank
+    p.locator('#raw').check()
+    assert frame()!=bank
+    game.focus()
+    p.keyboard.press('Control+Home')
+    p.keyboard.press('ArrowRight')
+    for _ in range(3):p.keyboard.press('Shift+ArrowRight')
+    p.keyboard.insert_text('aaa')
+    assert game.text_content()=='xaaa'+raw[4:]
+    p.locator('#raw').uncheck()
+    assert bank_frame()!=bank
+    p.locator('#raw').check()
+    game.fill(raw)
+    p.locator('#raw').uncheck()
+    assert bank_frame()==bank
+    assert not errs,errs
+    print('Slipstream film played, paused and jumped to the ending. The same frame changed after editing three letters.',flush=True)
+
 def inspect(origin):
  with browser() as (bc,errs):
     p=bc.new_page();p.set_default_timeout(90000)
@@ -19,7 +77,7 @@ def inspect(origin):
     entries=p.locator('.entry').evaluate_all("els=>els.map(e=>[e.dataset.id,e.href,e.querySelector('b').innerText])")
     reviewed=[]
     for id,address,title in entries:
-       if 'new' in sys.argv and id not in ['studio','neuron','classic','ultra']:continue
+       if 'new' in sys.argv and id not in [*labs,'studio','classic']:continue
        resize(p,1440,960);goto(p,address)
        sel=p.locator
        launch=sel('body').get_attribute('data-entry')
@@ -50,7 +108,14 @@ def inspect(origin):
           sel('#art').wait_for(state='visible')
           assert sel('.wordmark').evaluate('e=>e.href')==origin
           assert sel('a.nojs').evaluate('e=>e.href')==address+'proof.html'
-          if len(labs)>1:
+          if len(labs)==3:
+             assert sel('.currentSize').get_attribute('data-edition')==variant['slug']
+             assert sel('.sizes [data-edition]').count()==len(labs)
+             for key,alt in labs.items():
+                if key==id:continue
+                link=sel('.sizes a[data-resolution][data-edition="'+alt['slug']+'"]')
+                assert link.evaluate("e=>e.href.split('#')[0]")==origin+alt['route']
+          elif len(labs)>1:
              alt=labs['neuron' if id=='ultra' else 'ultra']
              assert sel('#alternative').evaluate("e=>e.href.split('#')[0]")==origin+alt['route']
           sel('#stepped').click()
@@ -98,5 +163,7 @@ def inspect(origin):
     assert not errs,errs
     print('Proofs loaded with JavaScript disabled.',flush=True)
 if __name__=='__main__':
- with local(site) as origin:inspect(origin)
+ with local(site) as origin:
+    if 'film' not in sys.argv:inspect(origin)
+    if 'new' not in sys.argv:inspect_film(origin)
 

@@ -7,7 +7,7 @@ import {brand} from './art/brand.mjs'
 import {glyph} from './art/icons.mjs'
 import {transport} from './playhead.mjs'
 import {verify} from './verify-fonts.mjs'
-import {modelFolder,labRoot} from './paths.mjs'
+import {modelFolder,labRoot,labFolder} from './paths.mjs'
 import {bitsCSS} from './art/clock.mjs'
 const options=Object.fromEntries(process.argv.slice(2).map(key=>{
  const [name,value]=key.replace(/^--/,'').split('=')
@@ -16,11 +16,13 @@ const options=Object.fromEntries(process.argv.slice(2).map(key=>{
 const draft=options.draft===true
 const rawDir=options.model||process.env.MODEL||'xl'
 const highDir=options.ultra===true?'hd':options.ultra||process.env.ULTRA||''
+const maxDir=options.max===true?'max':options.max||process.env.MAX_MODEL||''
+if(maxDir&&!highDir)throw Error('Include Ultra when adding Max.')
 if(highDir&&!/^[a-zA-Z0-9_-]+$/.test(highDir))throw Error('Supply a valid Ultra model folder name.')
 if(!/^[a-zA-Z0-9_-]+$/.test(rawDir))throw Error('Supply a model folder name.')
 const model=modelFolder(rawDir)
 const source='showcase/',base=source+'seed/',art=source+'art/'
-const lab=labRoot+'out/site/'
+const lab=labFolder()
 const site=source+(draft?'draft/':'site/')
 const outputs='../../outputs/'
 const host='https://glyphs.maxbridgland.com/'
@@ -42,7 +44,7 @@ const save=(file,d)=>{
  write(site+file,d);written.add(file)
 }
 const copy=(file,dest)=>save(dest,read(file))
-const list=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?list(dir+d.name+'/').map(name=>d.name+'/'+name):[d.name])
+const list=dir=>fs.readdirSync(dir,{withFileTypes:true}).filter(d=>d.isFile()).map(d=>d.name)
 const spec=json(model+'spec.json')
 const {w,h,steps,subjects,scenes}=spec
 const tape=string(model+'noise.txt').trim()
@@ -50,15 +52,31 @@ if(tape.length!==w*h*(spec.channels||1)||[...tape].some(ch=>!spec.alphabet.inclu
 const examples=json(source+'prompts.json')
 const promptList=['prism','ultra'].includes(rawDir)?examples.prism:examples.xl
 const ultra=highDir?json(modelFolder(highDir)+'spec.json'):null
-const highLab=labRoot+'ultra/site/'
+const highLab=labFolder('ultra')
+const maximum=maxDir?json(modelFolder(maxDir)+'spec.json'):null
 const models=[{folder:rawDir,slug:'Neuron-XL',route:'neuron/',source:lab,label:'Neuron.ttf',preview:'lab'}]
 if(ultra)models.push({folder:highDir,slug:'Neuron-Ultra',route:'neuron/ultra/',source:highLab,label:'Neuron Ultra',preview:'ultra'})
+if(maximum)models.push({folder:maxDir,slug:'Neuron-Max',route:'neuron/max/',source:labFolder('max'),label:'Neuron Max',preview:'max'})
 const labConfig=dir=>{
  const text=string(dir+'index.html').match(/\bconst cfg=(\{[^\n]+\})/)?.[1]
  if(!text)throw Error('Inspect the lab manifest for '+dir)
  return JSON.parse(text)
 }
 const headline=labConfig(lab)
+// A compact shortcut row for the existing native prompt radio group.
+const designs={
+ Drive:'M4 2h6v1h1v2h1v1h1v5h-1v1h-2v-1H4v1H2v-1H1V6h1V5h1V3h1ZM5 3v1H4v2h6V4H9V3ZM2 7v2h2V7ZM10 7v2h2V7Z',
+ Duet:'M5 2h4V1h4v9h-1v1H9v-1H8V8h1V7h2V4L6 5v6H5v1H2v-1H1V9h1V8h2V2Z',
+ Paint:'M6 1h2v2h5v7h-3v1h1v2H9v-1H8v-2H6v2H5v1H3v-2h1v-1H1V3h5ZM3 5v3h8V5ZM4 7h1V6h1v1h1v1H4ZM8 6h2v1H8Z',
+ Chase:'M8 1h4L8 6h4L5 13H3l3-5H2Z',
+ Magic:'M6 1h2v2h2v2H8v2H6V5H4V3h2ZM1 5h2v2H1Zm10-3h2v2h-2ZM1 8h12v2h-2v3H3v-3H1Z',
+ Dream:'M5 1h3v1H6v2H5v3h1v2h2v1h3V9h2v2h-2v1H9v1H5v-1H3v-1H2V9H1V5h1V3h1V2h2ZM10 2h1v1h1v1h-1v1h-1V4H9V3h1Z',
+}
+const cues=promptList===examples.xl&&maximum&&headline.quad?examples.cues:[]
+if(cues.length&&(cues.length!==promptList.length||new Set(cues).size!==cues.length||!cues.includes('Duet')||cues.some(name=>!Object.hasOwn(designs,name))))throw Error('Check the live scene labels in prompts.json')
+const topics=cues.length?'<div class="topics">'+cues.map((name,i)=>
+ `<label for="choice${i}" title="${esc(promptList[i])}"><svg viewBox="0 0 14 14" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="${designs[name]}"/></svg>${esc(name)}</label>`
+).join('')+'</div>':''
 const rawPreview=draft&&exists(lab+'Neuron-XL.ttf')&&string(lab+'proof.html').includes('Neuron-XL.ttf"')
 const modelFile=rawPreview?'Neuron-XL.ttf':'Neuron-XL.woff2'
 const labfont=lab+modelFile
@@ -104,6 +122,11 @@ if(ultra){
  order.splice(3,0,'ultra')
  links.ultra='Neuron-Ultra.html'
 }
+if(maximum){
+ cards.max={id:'max',tag:'lab',route:'neuron/max/',img:thumbnail('neuron-max','max.png'),title:'Neuron Max',info:'Explore the '+maximum.w+' × '+maximum.h+' image grid'}
+ links.max='Neuron-Max.html'
+ order.splice(2,2,'ultra','max','recursorii')
+}
 if(new Set(order).size!==Object.keys(cards).length||order.some(key=>!cards[key]||!links[key]))throw Error('Review card and offline link lists.')
 const sheet=spec.channels===2?json(art+'lines.json'):null
 const cells=[]
@@ -134,13 +157,24 @@ for(const variant of models){
  const labfiles=list(here)
  const cfg=labConfig(here)
  variant.trio=!!cfg.trio
+ variant.quad=!!cfg.quad
+ variant.groups=!!cfg.groupGuide
  variant.cameras=!!cfg.cameras
  variant.multilingual=!!cfg.multilingual
  const ref=modelFolder(variant.folder)
  const raw=!cfg.compressed
+ const dims=json(ref+'spec.json')
+ if(cfg.fixture||dims.w!==cfg.w||dims.h!==cfg.h||dims.channels!==cfg.channels||(raw&&cfg.bytes>128*1024*1024))throw Error('Incompatible lab for '+route)
+ variant.width=cfg.w
+ variant.height=cfg.h
+ variant.steps=cfg.steps
+ if(maximum&&!draft){
+   if(['trio','relations','cameras','multilingual','quad','groupGuide'].some(k=>Boolean(cfg[k])!==Boolean(headline[k]))||cfg.steps!==headline.steps)throw Error('Inconsistent controls on '+route)
+   if(JSON.stringify(subjects)!==JSON.stringify(dims.subjects)||JSON.stringify(scenes)!==JSON.stringify(dims.scenes))throw Error('The model vocabulary differs on '+route)
+ }
  if(cfg.local||cfg.slug!==slug||cfg.steps!==json(ref+'spec.json').steps||cfg.noise!==string(ref+'noise.txt').trim())throw Error('Lab config mismatch for '+route)
  if(raw&&!draft)throw Error('Use a compressed lab or --draft.')
- if(exists(ref+'Neuron.ttf')&&read(ref+'Neuron.ttf').length!==cfg.bytes)throw Error('Unexpected TTF byte count for '+route)
+ if(exists(ref+'Neuron.ttf')&&fs.statSync(ref+'Neuron.ttf').size!==cfg.bytes)throw Error('Unexpected TTF byte count for '+route)
  const parts=Array.from({length:cfg.shards},(_,i)=>slug+'.ttf.gz'+(cfg.shards===1?'':'.'+(i+1)))
  if(!raw){
    for(const part of parts)if(!labfiles.includes(part))throw Error('Missing '+route+part)
@@ -179,7 +213,10 @@ const generatedCSS=`${languageCSS}
 .specimen,.polyglot{--nx:${w};--ny:${h};--passes:${steps};--length:${Math.max(14,Math.ceil((w*h/3456)**1.4*(spec.channels===2?28:14)))}s;--frame:${steps}}
 ${promptList.map((s,i)=>`#choice${i}:checked+.prompt{display:flex}
 .specimen:has(#choice${i}:checked) .field pre.sample${i}{display:block}
-.feature:has(#choice${i}:checked) .actions .sample${i}{display:inline-flex}`).join('\n')}
+.feature:has(#choice${i}:checked) .actions .sample${i}{display:inline-flex}
+.specimen:has(#choice${i}:checked) .topics label[for=choice${i}]{background:#101722;color:white;border-color:#ff7040}
+.specimen:has(#choice${i}:checked) .topics label[for=choice${i}] svg{color:#ff784d}
+.feature:has(#choice${i}:checked) .lineup .sample${i}{display:flex}`).join('\n')}
 ${frameCSS}`
 const active=promptList.map((s,i)=>`<pre class="sample${i}" translate="no" spellcheck="false" aria-label="${esc(s)}, rendered in Neuron XL">${esc(s+' 5218|'+tape)}</pre>`).join('\n')
 function output(isLocal){
@@ -193,11 +230,20 @@ function output(isLocal){
  const meta=(isLocal?'':metadata('','Glyph Arcade · Neuron.ttf and the TrueType game engine',desc,'share.png')+`
 <link rel="preload" href="${modelPath}" as="font" type="font/${format(modelPath)}" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">`)+'\n<link rel="icon" href="'+favicon+'">'
- const openLine=(text,seed='5218',lang='en')=>{
-    const q=new URLSearchParams({input:text,seed,mode:'stepped',step:String(steps)})
+ const openLine=(text,seed='5218',lang='en',edition=models[0])=>{
+    const q=new URLSearchParams({input:text,seed,mode:'stepped',step:String(edition.steps)})
     if(lang!=='en')q.set('lang',lang)
-    return esc(route('neuron/',links.neuron)+'#'+q)
+    return esc(route(edition.route,edition.slug+'.html')+'#'+q)
  }
+ const choices=maximum?promptList.map((phrase,i)=>{
+   const targets=models.map(m=>{
+      const name=m.slug.slice(7)
+      return `<a class="edition" href="${openLine(phrase,undefined,'en',m)}" aria-label="Open this prompt in Neuron ${name} at ${m.width} by ${m.height} pixels" data-font="${m.slug}"><strong>${name} ${icons.ARROW}</strong><span>${m.width} × ${m.height}</span></a>`
+   }).join('')
+   return '<nav class="chooser sample'+i+'" aria-label="Open the selected prompt at another resolution">'+targets+'</nav>'
+ }).join('\n'):''
+ const editions=maximum?`<div class="specs lineup">${choices}<div class="inventory"><span>${show(subjects.length-1)} subjects</span><span>${show(scenes.length-1)} scenes</span><span>${steps} steps</span></div></div>`:
+ `<dl class="specs"><div><dt>Resolution</dt><dd>${w} × ${h}</dd></div><div><dt>Subjects</dt><dd>${show(subjects.length-1)}</dd></div><div><dt>Scenes</dt><dd>${show(scenes.length-1)}</dd></div>${ultra?'<div class="hires"><dt>'+ultra.w+' × '+ultra.h+'</dt><dd><a href="'+route('neuron/ultra/',links.ultra)+'">Ultra '+icons.ARROW+'</a></dd></div>':''}</dl>`
  const translations=locales.map(([code,name,text],i)=>{
    if(!/^[a-z]{2}$/.test(code)||text.includes('|')||code==='en'&&i!==0)throw Error('Review locale '+code)
    const tag=i?'lang'+code+' ':''
@@ -219,7 +265,8 @@ function output(isLocal){
    return '<a class="line" href="'+openLine(text,seed)+'" aria-label="Edit prompt, '+esc(text)+'">'+
    '<img alt="" width="288" height="192" src="'+img+'" decoding="async"><span><code translate="no">'+esc(text)+'</code>'+icons.ARROW+'</span></a>'
  }).join('\n')
- const contact=rows?'<section class="press" aria-labelledby="press-label"><div class="pick"><h2 id="press-label">Same font, twelve prompts.</h2><span>Select a capture to edit its text '+icons.ARROW+'</span></div><div class="sheet">'+rows+'</div></section>':''
+ const dreamLink=topics?`<a class="dream-max" href="${openLine(examples.max,undefined,'en',models.at(-1))}" aria-label="Open ${esc(examples.max)} in Neuron Max">See the astronaut’s dream in Max ${icons.ARROW}</a>`:''
+ const contact=rows?`<section class="press" aria-labelledby="press-label"><div class="pick"><h2 id="press-label">Same font, twelve prompts.</h2><div class="pick-links"><span>Pick a capture to edit it${dreamLink?'':' '+icons.ARROW}</span>${dreamLink}</div></div><div class="sheet">${rows}</div></section>`:''
  const items=order.map((id,i)=>{
     const {route:link,img,info,title,tag}=cards[id]
     const src=isLocal?url(site+img,'image/'+path.extname(img).slice(1)):img
@@ -230,12 +277,13 @@ function output(isLocal){
  }).join('\n')
  const values={
    ...icons,META:meta,STYLE:style,BRAND:logo,COUNT:order.length,CARDS:items,WALL:contact,EDIT:edit,FLIGHTLINE:esc(string(site+'flight/Slipstream.txt')),
-   ULTRALINK:ultra?'<div class="hires"><dt>'+ultra.w+' × '+ultra.h+'</dt><dd><a href="'+route('neuron/ultra/',links.ultra)+'" aria-label="Try Neuron Ultra, '+ultra.w+' × '+ultra.h+'">Ultra '+icons.ARROW+'</a></dd></div>':'',
-   ULTRAPROOF:ultra?'<a href="'+route('neuron/ultra/proof.html','Neuron-Ultra-noJS.html')+'">Inspect Ultra at '+ultra.w+' × '+ultra.h+' '+icons.ARROW+'</a>':'',
+   EDITIONS:editions,TOPICS:topics,
+   EDITIONNOTE:maximum?'<p>Open the same prompt in XL, Ultra or Max. The editors carry your words and seed across sizes. Each font uses its own noise grid.</p>':'',
+   ULTRAPROOF:models.slice(1).map(m=>'<a href="'+route(m.route+'proof.html',m.slug+'-noJS.html')+'">Inspect '+m.slug.slice(7)+' at '+m.width+' × '+m.height+' '+icons.ARROW+'</a>').join(''),
    LANGUAGES:languages,CAMERA:camera,
-   COMPOSE:headline.trio?'Combine up to three subjects. Give the driver a crown or a passenger, then move the car to a rainy town.':spec.channels===2?'Action words arrange two subjects. Try a toad driving a car, then swap the driver or change the setting.':promptList===examples.xl?'Pair two subjects, choose a setting and change the seed to vary the details.':'A subject, a setting and a seed can produce different combinations.',
+   COMPOSE:topics?`Combine up to four subjects, including props. <a class="duet" href="${openLine(promptList[cues.indexOf('Duet')])}">Open the duet</a> and swap the sax for a guitar, or give the drums to a rabbit.`:headline.quad?'Combine subjects with actions. Give the driver a crown and a passenger, then move the car to a rainy town.':headline.trio?'Combine up to three subjects. Give the driver a crown or a passenger, then move the car to a rainy town.':spec.channels===2?'Action words arrange two subjects. Try a toad driving a car, then swap the driver or change the setting.':promptList===examples.xl?'Pair two subjects, choose a setting and change the seed to vary the details.':'A subject, a setting and a seed can produce different combinations.',
    NOTICES:string(site+'licenses.txt').replaceAll('-->','—>'),NEURON:route('neuron/',links.neuron),CLASSIC:route('neuron/classic/',links.classic),
-   PROOF:route('neuron/proof.html','Neuron-XL-noJS.html'),WIDTH:w,HEIGHT:h,SUBJECTS:show(subjects.length-1),SCENES:show(scenes.length-1),
+   PROOF:route('neuron/proof.html','Neuron-XL-noJS.html'),
    FONTSIZE:(fs.statSync(labfont).size/1e6).toFixed(1),PROMPTS:promptView,STEPS:steps,STEPBTNS:stepView,COMPACT:compact?' long':'',NEURONTEXT:active,NOISECOUNT:show(tape.length),
    FLIGHT:route('flight/',links.flight),STUDIO:route('studio/',links.studio),FILM:route('film/',links.film),
    ORBITCSS:route('orbit/proof.html','Orbit-noJS.html'),FLIGHTCSS:route('flight/proof.html','Slipstream-noJS.html'),

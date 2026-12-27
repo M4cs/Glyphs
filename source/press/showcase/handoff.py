@@ -44,26 +44,30 @@ with zipfile.ZipFile(bundle) as z:
 routes='\n'.join('| '+unescape(title)+' | `/'+url+'` | '+unescape(info)+' |' for url,title,info in rows)
 checks='\n'.join(hashes)
 packages='\n'.join(transports)
-extra='- [Try Neuron Ultra](Neuron-Ultra.html) or [edit its text without scripts](Neuron-Ultra-noJS.html). This larger 96 × 64 edition takes more time to render.\n' if len(models)==2 else ''
+extra=''
+for m in models[1:]:
+    name=m['slug'].replace('-',' ')
+    extra+=f"- [Try {name} at {m['width']} × {m['height']} pixels]({m['slug']}.html) or [edit its text without scripts]({m['slug']}-noJS.html).\n"
+switch=(' Each resolution link opens the selected prompt with its seed. Switch sizes in the editor to keep your prompt, seed and playback settings. Larger editions take more time to render.' if len(models)==3 else '')
 wall_note='The twelve linked pictures are browser captures of actual shaped text. Each opens its precise prompt, seed and final step in the editor. ' if wall_count else ''
 edits=f'The capture test opens all {wall_count} examples and verifies {w*h*wall_count:,} pixel centers against the live lab. ' if wall_count else ''
-count_text='up to three' if models[0]['trio'] else 'two'
-association=f'Action words position {count_text} subjects. Some vehicles use a separate open-seat pose. ' if spec.get('channels')==2 else ''
+count_text='up to four' if models[0]['quad'] else 'up to three' if models[0]['trio'] else 'two'
+association=f'Action words arrange {count_text} subjects, including props, in hand-designed poses. Some vehicles use a separate open-seat pose. ' if spec.get('channels')==2 else ''
 compact=[m['slug'].replace('-',' ') for m in models if not m['identity']['includesCheckpoint']]
 checkpoint=('For '+' and '.join(compact)+', the WOFF2 contains the executable model and the manifest. The original TTF also includes a separate training checkpoint. ') if compact else ''
 camera=' The last two digits of the seed can change the framing. Choose **Fixed shot** to compare seeds at the same framing.' if models[0]['cameras'] else ''
 languages=' In **How it works**, try the same scene in English, Spanish, French, German, Italian and Portuguese. The font reads a language tag before each non-English sample. Coverage varies by language.' if models[0]['multilingual'] else ''
 text=fr"""# Glyph Arcade for glyphs.maxbridgland.com
 
-**[Open the public Railway preview](https://glyphs-production.up.railway.app/).** The separate custom domain is still unlinked. This local build and its checks leave DNS and the remote deployment alone.
+**[Open Glyphs](https://glyphs.maxbridgland.com/)** or [visit the Railway URL](https://glyphs-production.up.railway.app/). Both serve the same project. Running this local build leaves DNS and the live service unchanged.
 
 ## Preview
 
 - [Open the gallery](Glyphs-Preview.html) in desktop Chrome or Edge. Keep the HTML beside its companion demos and downloads. See the [desktop](Glyphs-Preview.png) and [phone](Glyphs-Preview-mobile.png) screenshots.
 - [Try Neuron XL](Neuron-XL.html) or [open its script-free player](Neuron-XL-noJS.html). Select **Realtime** for automatic playback or **Stepped** for individual passes.
-{extra}- [Open the game engine](GlyphStudio.html#studio), [fly Slipstream](Slipstream.html) or [watch the playable trailer](Slipstream-Cut.html).
+{extra}- [Open the game engine](GlyphStudio.html#studio), [fly Slipstream](Slipstream.html) or [watch the Slipstream film](Slipstream-Cut.html).
 
-Choose a prompt with the arrows. Replay the diffusion process or select an individual step. Use **Text** to inspect the same line in a plain font. The whole gallery works with JavaScript disabled. {wall_note}The full apps manage editing, playback and exports.{languages}
+Pick a scene in the live viewer or cycle through the prompts with the arrows.{switch} Replay the diffusion process or select an individual step. Use **Text** to inspect the same line in a plain font. The whole gallery works with JavaScript disabled. {wall_note}The full apps manage editing, playback and exports.{languages}
 
 Neuron XL has a fixed vocabulary. It uses {len(spec['subjects'])-1:,} subject labels and {len(spec['scenes'])-1:,} scene labels in a {w} × {h} image. Its {w*h*spec.get('channels',1):,} noise characters supply the initial states. The model samples {t} reverse steps in the font. {association}The training data uses variations of illustrated objects and procedural settings. Related words may resolve to the same subject. Unfamiliar words can be approximated or dropped.{camera}
 

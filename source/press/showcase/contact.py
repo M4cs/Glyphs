@@ -73,5 +73,5 @@ if __name__=='__main__':
         assert not errors,errors
     if args.record:
         meta=dict(noise=hash_of(folder/'noise.txt'),ttf=hash_of(font),prompts=prompts,shots=digests)
-        (art/'lines.json').write_text(json.dumps(meta,indent=2)+'\n')
+        (art/'lines.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf8',newline='\n')
 

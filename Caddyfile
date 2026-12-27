@@ -28,7 +28,7 @@
 	header @webfont Content-Type font/woff2
 	@truetype path *.ttf
 	header @truetype Content-Type font/ttf
-	@shards path *.ttf.gz.1 *.ttf.gz.2 *.ttf.gz.3
+	@shards path *.ttf.gz.1 *.ttf.gz.2 *.ttf.gz.3 *.ttf.gz.4 *.ttf.gz.5
 	header @shards Content-Type application/octet-stream
 
 	error /404.html 404

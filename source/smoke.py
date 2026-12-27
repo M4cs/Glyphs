@@ -52,14 +52,17 @@ def check(origin, full):
             raise ValueError(f'{url} has media type {mime}')
         if file.suffix == '.js' and mime not in ('text/javascript', 'application/javascript'):
             raise ValueError(f'{url} has media type {mime}')
-        if '.ttf.gz.' in file.name and headers.get('Content-Encoding'):
-            raise ValueError(f'{url} has unexpected Content-Encoding')
+        if '.ttf.gz.' in file.name:
+            if headers.get('Content-Encoding'):
+                raise ValueError(f'{url} has unexpected Content-Encoding')
+            if mime != 'application/octet-stream':
+                raise ValueError(f'{url} has media type {mime}')
         return len(body)
 
     manifest = parse(SITE / 'sitemap.xml')
     pages = [urlsplit(row[0].text).path for row in manifest.getroot()]
     print('Checking', len(pages), 'canonical routes on', origin, flush=True)
-    for route in ('/neuron', '/neuron/ultra', '/studio', '/flight'):
+    for route in [p.rstrip('/') for p in pages if p.startswith('/neuron/')] + ['/studio', '/flight']:
         _, final, _ = get(route)
         if final != route + '/':
             raise ValueError(f'Relative URLs require a slash after {route}')

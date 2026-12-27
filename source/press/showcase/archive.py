@@ -1,5 +1,6 @@
 """Check local links, assets and model transport. Write only the exact staged allowlist."""
 from pathlib import Path
+from collections import Counter
 from paths import model_dir
 from html.parser import HTMLParser
 from urllib.parse import urlparse,urljoin,unquote,parse_qs
@@ -27,7 +28,9 @@ def verify():
     assert paths==sorted(set(paths))
     for name in paths:
         p=checked(name)
-        assert p.stat().st_size<25*1024*1024,name
+        # Browser fonts are one file. The Caddy origin accepts them up to GitHub's file limit.
+        cap=100 if name.endswith('.woff2') else 25
+        assert p.stat().st_size<cap*1024*1024,name
         assert not re.search(r'(^\.|/\.)',name),name
     for old in baseline:
         if old in {'index.html','share.png','sitemap.xml','404.html','neuron/index.html'}:continue
@@ -76,22 +79,31 @@ def verify():
     for p,css in styles:
         for ref in re.findall(r'url\(\s*["\x27]?([^"\x27)]+)',css):
             if not ref.startswith('$'):check(p,ref)
-    expected_lines={(p,'5218','en') for p in examples['prism' if models[0]['folder'] in ('prism','ultra') else 'xl']}
-    if sheet:expected_lines.update((p,key,'en') for p,key in examples['wall'])
-    if models[0]['cameras']:expected_lines.update((p,'5218','en') for _,p in examples['camera'])
-    if models[0]['multilingual']:expected_lines.update((p,'5218',lang) for lang,_,p in examples['languages'])
-    reviewed=set()
+    editions={m['route']+'index.html':m for m in models}
+    first=models[0]['route']+'index.html'
+    heroes=examples['prism' if models[0]['folder'] in ('prism','ultra') else 'xl']
+    expected_lines=Counter((first,p,'5218','en') for p in heroes)
+    if len(models)==3:
+        expected_lines.update((url,p,'5218','en') for url in editions for p in heroes)
+    if len(models)==3 and models[0]['quad']:
+        example=heroes[examples['cues'].index('Duet')]
+        expected_lines[first,example,'5218','en']+=1
+        if sheet:expected_lines[models[-1]['route']+'index.html',examples['max'],'5218','en']+=1
+    if sheet:expected_lines.update((first,p,key,'en') for p,key in examples['wall'])
+    if models[0]['cameras']:expected_lines.update((first,p,'5218','en') for _,p in examples['camera'])
+    if models[0]['multilingual']:expected_lines.update((first,p,'5218',lang) for lang,_,p in examples['languages'])
+    reviewed=Counter()
     for page,dst,fragment in frags:
         if fragment=='main' and 'app' in ids.get(dst,set()):continue
-        if fragment.startswith('input=') and dst in {'neuron/index.html','neuron/ultra/index.html'}:
+        if fragment.startswith('input=') and dst in editions:
             q=parse_qs(fragment,strict_parsing=True)
-            assert q['step']==[str(meta['steps'])] and q['mode']==['stepped']
+            assert q['step']==[str(editions[dst]['steps'])] and q['mode']==['stepped']
             assert len(q['seed'])==1 and re.fullmatch('[0-9]{4}',q['seed'][0])
-            line=(q['input'][0],q['seed'][0],q.get('lang',['en'])[0])
-            assert page=='index.html' and line in expected_lines and line not in reviewed,line
-            assert set(q)=={'input','seed','mode','step'}|({'lang'} if line[2]!='en' else set())
+            line=(dst,q['input'][0],q['seed'][0],q.get('lang',['en'])[0])
+            assert page=='index.html' and reviewed[line]<expected_lines[line],line
+            assert set(q)=={'input','seed','mode','step'}|({'lang'} if line[3]!='en' else set())
             assert all(len(v)==1 for v in q.values())
-            reviewed.add(line)
+            reviewed[line]+=1
             continue
         if fragment not in ids.get(dst,set()):missing.append((page,dst+'#'+fragment[:100]))
     assert reviewed==expected_lines,expected_lines-reviewed
@@ -112,9 +124,10 @@ def verify():
     assert panel.count(tape)==6+len(langs)
     for lang,_,text in langs:
         tag='' if lang=='en' else 'lang'+lang+' '
-        assert panel.count(escape(tag+text+' 5218|')+tape)==1
+        # A translated phrase may also be the suffix of a longer nested prompt.
+        assert panel.count('>'+escape(tag+text+' 5218|')+tape+'</pre>')==1
     assert panel.count('class="line"')==(len(sheet['shots']) if sheet else 0)
-    assert panel.count('#input=')==len(expected_lines)
+    assert panel.count('#input=')==sum(expected_lines.values())
     assert 'github.com/M4cs' not in panel
     assert '<script' not in panel and '<iframe' not in panel and '<canvas' not in panel
     for edition in models:
@@ -137,8 +150,10 @@ def verify():
         gzip_blob=b''.join(checked(p).read_bytes() for p in pieces)
         true_type=gzip.decompress(gzip_blob)
         assert len(true_type)==cfg['bytes'] and sha(true_type)==edition['identity']['ttf']
-        assert cfg['steps']==spec['steps']
-        for flag in ('trio','cameras','multilingual'):assert bool(cfg.get(flag))==edition[flag]
+        assert cfg['steps']==edition['steps']==spec['steps']
+        assert (edition['width'],edition['height'])==(spec['w'],spec['h'])
+        for flag in ('trio','quad','cameras','multilingual'):assert bool(cfg.get(flag))==edition[flag]
+        assert bool(cfg.get('groupGuide'))==edition['groups']
         assert true_type[:4]==bytes([0,1,0,0])
         if (info/'Neuron.ttf').exists():assert sha(true_type)==sha((info/'Neuron.ttf').read_bytes())
         if sheet and slug=='Neuron-XL':assert sha(true_type)==sheet['ttf']
@@ -151,7 +166,7 @@ def verify():
     assert fragments(offline)==fragments(panel)
     offlinks={uri.split('#')[0] for uri in re.findall(r'<a\b[^>]*\bhref="([^"]+)"',offline) if not uri.startswith(('#','https://'))}
     missing_files=[key for key in offlinks if not (out/key).is_file()]
-    print('Validated',len(expected_lines),'prompt links in both versions. Missing offline companions',missing_files)
+    print('Validated',sum(expected_lines.values()),'prompt links in both versions. Missing offline companions',missing_files)
     if 'strict' in sys.argv:assert not missing_files,missing_files
 def build():
     packed=root/'candidate.zip'

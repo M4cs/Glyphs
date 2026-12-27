@@ -82,6 +82,19 @@ def no_script_checks(uri,is_offline=False):
                 mismatches=sum(a!=b for a,b in zip(pix,ref[i,t]))
                 assert mismatches==0,(i,t,mismatches)
             return tuple(pix)
+        def edition_links(i):
+            if len(models)<3:return
+            selected=l('.chooser:visible')
+            assert selected.count()==1
+            choices=selected.locator('a.edition')
+            assert choices.count()==len(models)
+            for idx,m in enumerate(models):
+                button=choices.nth(idx)
+                assert button.get_attribute('data-font')==m['slug']
+                dest=urlsplit(button.get_attribute('href'))
+                assert dest.path==(m['slug']+'.html' if is_offline else m['route']),dest.path
+                assert parse_qs(dest.fragment)==dict(input=[texts[i].split('|')[0][:-5]],seed=['5218'],mode=['stepped'],step=[str(m['steps'])])
+        edition_links(0)
         assert l('.remix:visible').count()==1
         assert parse_qs(urlsplit(l('.remix:visible').get_attribute('href')).fragment)['input']==[texts[0].split('|')[0][:-5]]
         frames={verify(0,T)}
@@ -91,7 +104,11 @@ def no_script_checks(uri,is_offline=False):
             assert l('.remix:visible').count()==1
             q=parse_qs(urlsplit(l('.remix:visible').get_attribute('href')).fragment)
             assert q['input'][0]+' '+q['seed'][0]==texts[i].split('|')[0]
+            edition_links(i)
             frames.add(verify(i,T))
+            if not is_offline and engine=='chrome' and len(models)==3 and models[0]['quad']:
+                topic=l('.topics label').nth(i).inner_text().strip().lower()
+                l('.feature').screenshot(path=check/(topic+'.png'))
         assert len(frames)==len(texts)
         l('.prompt:visible label').last.click()
         assert verify(0,T)==tuple(pixels(final))
@@ -100,6 +117,33 @@ def no_script_checks(uri,is_offline=False):
         l('#choice'+str(len(texts)-1)).focus()
         p.keyboard.press('ArrowRight')
         assert l('#choice0').is_checked()
+        if len(models)==3 and models[0]['quad']:
+            cues=json.loads((base/'prompts.json').read_bytes())['cues']
+            labels=l('.topics label')
+            assert len(cues)==labels.count()==len(texts)
+            for i in [1,3,5,2,4,0]:
+                choice=labels.nth(i)
+                assert choice.inner_text().strip()==cues[i]
+                assert choice.get_attribute('title')==texts[i].split('|')[0][:-5]
+                assert choice.get_attribute('for')=='choice'+str(i)
+                choice.click()
+                assert l('#choice'+str(i)).is_checked()
+                assert l('.field pre:visible').text_content()==texts[i]
+                assert l('.prompt:visible code').text_content()==choice.get_attribute('title')
+                edition_links(i)
+            print('Verified all live scene selectors with page scripts disabled.',flush=True)
+        if models[0]['quad'] and len(models)==3 and not is_offline and engine=='chrome':
+            for width in [390,320]:
+                resize(p,width,1010)
+                for i in [1,2,3,4,5,0]:
+                    labels.nth(i).click()
+                    assert l('.field pre:visible').text_content()==texts[i]
+                    assert l('.prompts').evaluate('e=>e.clientHeight<100&&e.scrollWidth<=e.clientWidth+1')
+                    assert assertFit(p)
+                    assert verify(i,T) in frames
+                    if i in (1,2,3):p.screenshot(path=check/(labels.nth(i).inner_text().strip().lower()+'-'+str(width)+'.png'))
+            resize(p,1440,1632)
+            print('Verified all six live scenes at 320px and 390px.',flush=True)
         l('#raw').check()
         raw=shot(p,'.field')
         assert difference(raw,final)>15
@@ -179,6 +223,11 @@ def no_script_checks(uri,is_offline=False):
             assert assertFit(p),w
             for field in ['.transportline','.prompts','.bar','.feature article','h1','.mast','.specs','.sheet']:
                 assert l(field).evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(w,field)
+            if len(models)==3:
+                if models[0]['quad']:
+                    assert l('.topics label').evaluate_all('items=>items.every(e=>e.scrollWidth<=e.clientWidth+1&&e.clientHeight>=32)'),w
+                for field in ['.chooser:visible','.inventory']:
+                    assert l(field).evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(w,field)
             for field in ['.mast','.prompts','.transportline']:
                 assert l(field).bounding_box()['height']<100,(w,field)
             if models[0]['multilingual']:

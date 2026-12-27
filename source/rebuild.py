@@ -63,12 +63,14 @@ def baseline(showcase, output):
         print('Compression differs. Every individual game file passed its SHA-256 check.')
 
 
-def laboratory(root, key, lab, route, slug):
+def laboratory(root, key, lab, route, slug, suffix=''):
     """Use the exact trained checkpoint packaged with this release, offline."""
     source = SITE / route
-    target = root / 'lab' / lab / 'site'
+    target = root / 'lab' / lab / 'site' / suffix
     target.mkdir(parents=True)
-    text = (source / 'index.html').read_text(encoding='utf8')
+    # Preserve mixed newlines from the editor's embedded CSS and JavaScript.
+    # Universal newline conversion would change the editor hashes on rebuild.
+    text = (source / 'index.html').read_bytes().decode('utf8')
     cfg = json.loads(re.search(r'\bconst cfg=(\{[^\n]+\})', text)[1])
     if cfg['slug'] != slug or not cfg['compressed']:
         raise ValueError('Mismatched lab configuration')
@@ -78,7 +80,7 @@ def laboratory(root, key, lab, route, slug):
         '', text, count=1)
     if changed != 1:
         raise ValueError('Review the gallery metadata before rebuilding')
-    (target / 'index.html').write_text(text, encoding='utf-8', newline='\n')
+    (target / 'index.html').write_bytes(text.encode('utf8'))
     pieces = [slug + '.ttf.gz' + ('.' + str(i+1) if cfg['shards'] > 1 else '')
               for i in range(cfg['shards'])]
     for name in ('proof.html', slug + '.woff2', *pieces):
@@ -110,11 +112,20 @@ def rebuild(folder, destination):
     shutil.copytree(sources / 'art', gallery / 'art')
     baseline(gallery, output)
     data = folder / 'models'
-    laboratory(data, 'xl', 'out', 'neuron', 'Neuron-XL')
-    laboratory(data, 'hd', 'ultra', 'neuron/ultra', 'Neuron-Ultra')
+    unified = (SITE / 'neuron/max/index.html').is_file()
+    if unified:
+        laboratory(data, 'xl', 'editions', 'neuron', 'Neuron-XL')
+        laboratory(data, 'hd', 'editions', 'neuron/ultra', 'Neuron-Ultra', 'ultra')
+        laboratory(data, 'max', 'editions', 'neuron/max', 'Neuron-Max', 'max')
+    else:
+        laboratory(data, 'xl', 'out', 'neuron', 'Neuron-XL')
+        laboratory(data, 'hd', 'ultra', 'neuron/ultra', 'Neuron-Ultra')
     # Each member passed the baseline hash check, even if zlib differs.
-    env = {**os.environ, 'GLYPHS_DATA': str(data), 'GLYPHS_LAB': str(data / 'lab')}
-    for command in (['node', 'showcase/build.mjs', '--model=xl', '--ultra=hd'],
+    env = {**os.environ, 'GLYPHS_DATA': str(data), 'GLYPHS_LAB': str(data / 'lab'), 'MAX_MODEL': ''}
+    options = ['--model=xl', '--ultra=hd']
+    if unified:
+        options.append('--max=max')
+    for command in (['node', 'showcase/build.mjs', *options],
                     [sys.executable, '-B', 'showcase/archive.py', 'pack']):
         subprocess.run(command, cwd=press, check=True, env=env)
     built = gallery / 'unpacked'
@@ -133,7 +144,7 @@ def rebuild(folder, destination):
         if not destination:
             raise SystemExit(1)
     else:
-        print(f'Reproduced {len(live)} published files byte for byte.')
+        print(f'Reproduced {len(live)} release files byte for byte.')
 
 
 def main():

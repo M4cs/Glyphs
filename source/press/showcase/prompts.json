@@ -1,11 +1,12 @@
 {
+  "cues": ["Drive", "Dream", "Paint", "Duet", "Chase", "Magic"],
   "xl": [
     "a blue toad driving a car",
-    "a knight on a unicorn in aurora city",
-    "a dragon playing guitar in candyland",
-    "a fox with sunglasses on a snowboard",
-    "a penguin eating pizza at a diner",
-    "a red panda and a penguin in a red car"
+    "a bird dreaming of a blue toad driving a red car",
+    "a bear painting a rabbit eating a carrot",
+    "a blue toad playing sax and a red panda on drums",
+    "a dog in a yellow car chasing a fox in a red truck",
+    "a magician performing a magic trick with a rabbit"
   ],
   "wall": [
     [
@@ -13,15 +14,15 @@
       "5218"
     ],
     [
-      "a purple alien piloting a UFO in space",
+      "a glowing green potion in a dungeon",
       "5218"
     ],
     [
-      "a white rabbit on a unicorn in candyland",
+      "a raccoon flying a red kite at the beach",
       "5218"
     ],
     [
-      "a red panda playing drums at a concert",
+      "a chef carrying a tray with a birthday cake",
       "5218"
     ],
     [
@@ -29,7 +30,7 @@
       "5218"
     ],
     [
-      "a panda with sunglasses driving a car in cyberspace",
+      "a purple alien piloting a UFO in space",
       "5218"
     ],
     [
@@ -37,23 +38,23 @@
       "5218"
     ],
     [
-      "a mouse flying a plane at sunset",
+      "a fox and a rabbit riding a tandem bicycle",
       "5218"
     ],
     [
-      "an astronaut playing a guitar on the moon",
+      "a cow with wings jumping over the moon",
       "5218"
     ],
     [
-      "a fox and a cat wearing sunglasses at the pool",
+      "a penguin high fives a panda",
       "5218"
     ],
     [
-      "a red panda riding a bicycle in the old town",
+      "a blue robot sweeping the floor in a train station",
       "5218"
     ],
     [
-      "a penguin with a crown riding a turtle",
+      "a white rabbit on a unicorn in candyland",
       "5218"
     ]
   ],
@@ -65,6 +66,7 @@
     "a pink robot in space",
     "a penguin in the snow"
   ],
+  "max": "an astronaut dreaming of a tiger riding a bicycle",
   "ultra": "a knight on a unicorn in aurora city",
   "lab": "a pink cat riding a skateboard in a skatepark 5218",
   "languages": [

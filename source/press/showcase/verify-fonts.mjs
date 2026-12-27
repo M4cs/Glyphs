@@ -25,6 +25,7 @@ function web(file) {
  assert.equal(file.toString('ascii',0,4),'wOF2')
  assert.equal(file.readUInt32BE(4),0x00010000)
  assert.equal(file.readUInt32BE(8),file.length)
+ assert(file.readUInt32BE(16)<=128*1024*1024,'The browser font exceeds the Chromium OpenType limit')
  let cursor=48
  const readLength=()=>{
    let n=0

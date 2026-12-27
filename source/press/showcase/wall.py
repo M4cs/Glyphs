@@ -8,7 +8,8 @@ sys.path.insert(0,str(Path('qa').resolve()))
 from browser import browser,goto,resize,local,assertFit
 base=Path('showcase').resolve()
 draft='draft' in sys.argv
-model=json.loads((base/('draft-models.json' if draft else 'release-models.json')).read_bytes())[0]
+variants=json.loads((base/('draft-models.json' if draft else 'release-models.json')).read_bytes())
+model=variants[0]
 src=model_dir(model['folder'])
 spec=json.loads((src/'spec.json').read_bytes())
 site=base/('draft' if draft else 'unpacked' if 'archive' in sys.argv else 'site')
@@ -26,11 +27,15 @@ def test(origin):
     p.on('request',lambda req: history.append(req.url.split('#',1)[0][:250]))
     goto(p,origin)
     assert p.locator('script').count()==0
-    assert not any('Ultra.' in url or '.gz.' in url for url in history),history
+    assert not any('Neuron-Ultra.' in url or 'Neuron-Max.' in url or '.gz.' in url for url in history),history
     cards=p.locator('a.line')
     links=cards.evaluate_all("nodes=>nodes.map(e=>e.href)")
     assert len(links)==len(shots['prompts'])==12
     examples=json.loads((base/'prompts.json').read_bytes())
+    nested=p.locator('.dream-max')
+    nested_url=nested.evaluate('e=>e.href') if len(variants)==3 and model['quad'] else None
+    duet=p.locator('a.duet')
+    duet_link=duet.evaluate('e=>e.href') if len(variants)==3 and model['quad'] else None
     local_links=p.locator('a.locale-link').evaluate_all("nodes=>nodes.map(e=>e.href)")
     lens_links=p.locator('a.lens').evaluate_all("nodes=>nodes.map(e=>e.href)")
     assert len(local_links)==(len(examples['languages']) if model['multilingual'] else 0)
@@ -79,6 +84,9 @@ def test(origin):
         assert p.locator('#stepped').get_attribute('aria-pressed')=='true'
         assert p.locator('#art').evaluate('e=>getComputedStyle(e).fontVariationSettings')=='"PLAY" '+str(steps)
         return pixels(io.BytesIO(p.locator('#stage').screenshot()))
+    if duet_link:
+        phrase=examples['xl'][examples['cues'].index('Duet')]
+        assert len(set(inspect(duet_link,phrase)))>=4
     close=[]
     for url,(label,phrase) in zip(lens_links,examples['camera']):
         close.append(inspect(url,phrase))
@@ -92,7 +100,48 @@ def test(origin):
         if original is None:original=page
         else:assert page==original,code
     print('Checked linked camera and language selections.',flush=True)
-    assert not any('input=' in url or '5218' in url or 'Ultra.' in url or '.gz.' in url for url in history),history
+    assert not any('input=' in url or '5218' in url or 'Neuron-Ultra.' in url or 'Neuron-Max.' in url or '.gz.' in url for url in history),history
+    if len(variants)==3:
+        select=p.locator
+        # Enter Max from the hero, then move a partly denoised Spanish prompt
+        # between all three resolutions without losing its seed or language.
+        goto(p,origin)
+        select('.prompt:visible label').last.click()
+        phrase=examples['xl'][1]
+        maximum=variants[-1]
+        def check_model(m,phrase,seed,step,lang=''):
+            select('#loader').wait_for(state='hidden')
+            assert select('.currentSize').get_attribute('data-edition')==m['slug']
+            assert select('#prompt').input_value()==phrase
+            assert select('#seed').input_value()==seed
+            assert select('#language').input_value()==lang
+            assert select('#stepped').get_attribute('aria-pressed')=='true'
+            assert select('#art').evaluate('e=>getComputedStyle(e).fontVariationSettings')=='"PLAY" '+str(step)
+            text=('lang'+lang+' ' if lang else '')+phrase+' '+seed+'|'
+            assert select('#art').text_content()==text+(model_dir(m['folder'])/'noise.txt').read_text().strip()
+            assert assertFit(p)
+        with p.expect_navigation():select('.chooser:visible a[data-font="'+maximum['slug']+'"]').click()
+        check_model(maximum,phrase,'5218',maximum['steps'])
+        if model['multilingual']:
+            lang,name,phrase=examples['languages'][1]
+            select('#language').select_option(lang)
+            select('#prompt').fill(phrase)
+            select('#seed').fill('2496')
+            select('#generate').click()
+            select('#stepped').click()
+            idx=maximum['steps']//2
+            select('#ticks button').nth(idx).click()
+            check_model(maximum,phrase,'2496',idx,lang)
+            for variant in reversed(variants[:-1]):
+                with p.expect_navigation():select('.sizes a[data-edition="'+variant['slug']+'"]').click()
+                check_model(variant,phrase,'2496',variant['steps']//2,lang)
+        if nested_url:
+            goto(p,origin)
+            with p.expect_navigation():select('.dream-max').click()
+            check_model(maximum,examples['max'],'5218',maximum['steps'])
+            assert len(set(pixels(io.BytesIO(select('#stage').screenshot()))))>=4
+            if 'offline' not in sys.argv:p.screenshot(path=base/'check/nested-max.png')
+        print('Checked hero launch, Max deep link and editor handoff across all 3 resolutions.',flush=True)
     assert not errs,errs
 if __name__=='__main__':
     if 'offline' in sys.argv:

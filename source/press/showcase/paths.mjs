@@ -8,6 +8,13 @@ const folder=p=>path.resolve(p).replaceAll('\\','/')+'/'
 const data=folder(option('data-root')||process.env.GLYPHS_DATA||path.resolve(root,'../diffusion'))
 export const labRoot=folder(option('lab-root')||process.env.GLYPHS_LAB||data+'lab')
 
+export function labFolder(suffix='') {
+ for(const base of [labRoot+'editions/site/',labRoot+'site/']){
+   if(fs.existsSync(base+'max/index.html'))return base+(suffix?suffix+'/':'')
+ }
+ return labRoot+(suffix||'out')+'/site/'
+}
+
 export function modelFolder(name) {
  if(!/^[a-zA-Z0-9_-]+$/.test(name))throw Error('Expected a model folder name')
  const base=data+name+'/'

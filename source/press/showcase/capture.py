@@ -11,6 +11,7 @@ check.mkdir(exist_ok=True)
 examples=json.loads((show/'prompts.json').read_text(encoding='utf-8-sig'))
 main=os.getenv('MODEL','xl')
 extra=os.getenv('ULTRA')
+maximum=os.getenv('MAX_MODEL')
 model_prompts=examples['prism' if main in ('prism','ultra') else 'xl']
 release='share' in sys.argv
 review='review' in sys.argv
@@ -18,7 +19,8 @@ def sample(p,which,prompts,slug,folder,thumbnail,index,prefix):
     source=model_dir(which)
     spec=json.loads((source/'spec.json').read_bytes())
     noise=(source/'noise.txt').read_text().strip()
-    w,h=spec['w']*12,spec['h']*12
+    unit=8 if spec['w']>96 else 12
+    w,h=spec['w']*unit,spec['h']*unit
     url=raw_font(which,slug).as_uri()
     for i,v in enumerate(prompts):
        if release and i!=index:continue
@@ -38,7 +40,7 @@ def run():
     p=bc.new_page()
     p.set_default_timeout(90000)
     if release:
-       for label in (['gallery','lab']+(['ultra'] if extra else [])):
+       for label in (['gallery','lab']+(['ultra'] if extra else [])+(['max'] if maximum else [])):
           resize(p,1200,630)
           goto(p,(check/(label+'-share.html')).as_uri())
           assert p.locator('h1').evaluate('e=>e.scrollWidth<=e.clientWidth')
@@ -46,5 +48,6 @@ def run():
           print('Captured',label,flush=True)
     sample(p,main,model_prompts,'Neuron-XL','out','neuron',2,'art')
     if extra:sample(p,extra,[examples['ultra']],'Neuron-Ultra','ultra','ultra',0,'art-hi-')
+    if maximum:sample(p,maximum,[examples['max']],'Neuron-Max','max','max',0,'art-max-')
     assert not err,err
 if __name__=='__main__':run()
