@@ -55,7 +55,11 @@ h1 em{letter-spacing:-.048em}
 .loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;padding:0 14px;color:#f7f5ee;font:500 clamp(12px,2.5cqw,16px)/1.45 var(--mono)}
 .loading small{font-size:clamp(11px,2.2cqw,14px);color:#c4cad6;animation:slow 0s 15s both}
 @keyframes slow{from{visibility:hidden}to{visibility:visible}}
-.field pre{display:none;color:#141b27;font-family:Neuron,Ghost;font-size:calc(var(--ny) * 12px);line-height:1;width:calc(var(--nx) * 12px);height:calc(var(--ny) * 12px);transform:scale(tan(atan2(100cqw,calc(var(--nx) * 12px))));font-variation-settings:inherit}
+/* Firefox antialiases each COLR square independently under fractional
+   scaling. Composite the line of glyphs at its native size first.
+   The tiny 3D transform moves an edge by less than 0.01 CSS px. */
+@supports (-moz-appearance:none){:root{--glyph-raster:perspective(100000px) rotateX(.01deg)}}
+.field pre{display:none;color:#141b27;font-family:Neuron,Ghost;font-size:calc(var(--ny) * 12px);line-height:1;width:calc(var(--nx) * 12px);height:calc(var(--ny) * 12px);transform:scale(tan(atan2(100cqw,calc(var(--nx) * 12px)))) var(--glyph-raster, );font-variation-settings:inherit}
 .transportline{padding:11px 15px 8px;min-height:54px}
 .playback{flex:1;min-width:0;gap:5px}
 .playback :is(.play-all,.stop-all),.togglesrc{height:34px;padding:0 10px;border-radius:7px;justify-content:center;cursor:pointer;position:relative;font-size:14px;font-weight:600;letter-spacing:-.025em}
@@ -180,7 +184,7 @@ h2 sup{font:500 15px var(--mono);color:#b5340e;letter-spacing:-.06em;margin-left
 .languages label:has(:focus-visible){outline:2px solid #fff8e8;outline-offset:2px}
 .words{display:none;flex-direction:column}
 .phrase-tape{margin:0;position:relative;overflow:hidden;aspect-ratio:var(--nx) / var(--ny);background:#141b27}
-.phrase-tape pre{margin:0;height:calc(var(--ny) * 8px);width:calc(var(--nx) * 8px);font:calc(var(--ny) * 8px)/1 Neuron,Ghost;font-variation-settings:"PLAY" var(--passes);white-space:pre;letter-spacing:0;word-spacing:0;direction:ltr;font-kerning:normal;font-feature-settings:"rlig" 1,"kern" 1;color:#141b27;user-select:none;position:absolute;inset:0 auto auto 0;overflow:hidden;transform-origin:0 0;transform:scale(tan(atan2(100cqw,calc(var(--nx) * 8px))));will-change:transform}
+.phrase-tape pre{margin:0;height:calc(var(--ny) * 8px);width:calc(var(--nx) * 8px);font:calc(var(--ny) * 8px)/1 Neuron,Ghost;font-variation-settings:"PLAY" var(--passes);white-space:pre;letter-spacing:0;word-spacing:0;direction:ltr;font-kerning:normal;font-feature-settings:"rlig" 1,"kern" 1;color:#141b27;user-select:none;position:absolute;inset:0 auto auto 0;overflow:hidden;transform-origin:0 0;transform:scale(tan(atan2(100cqw,calc(var(--nx) * 8px)))) var(--glyph-raster, );will-change:transform}
 .locale-link{color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;min-height:72px}
 .locale-link code{font:500 clamp(13px,3.88cqw,15px)/1.42 var(--mono);letter-spacing:-.03em}
 .locale-link b{font-weight:inherit;color:#ff895d}

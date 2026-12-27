@@ -55,7 +55,7 @@ camera=' The last two digits of the seed can change the framing. Choose **Fixed 
 languages=' In **How it works**, try the same scene in English, Spanish, French, German, Italian and Portuguese. The font reads a language tag before each non-English sample. Coverage varies by language.' if models[0]['multilingual'] else ''
 text=fr"""# Glyph Arcade for glyphs.maxbridgland.com
 
-**Unpublished release candidate.** All checks ran against local files or localhost. The archive is ready for private review. Production DNS, TLS, cache behavior and social previews have not been tested.
+**[Open the public Railway preview](https://glyphs-production.up.railway.app/).** The separate custom domain is still unlinked. This local build and its checks leave DNS and the remote deployment alone.
 
 ## Preview
 
@@ -67,7 +67,7 @@ Choose a prompt with the arrows. Replay the diffusion process or select an indiv
 
 Neuron XL has a fixed vocabulary. It uses {len(spec['subjects'])-1:,} subject labels and {len(spec['scenes'])-1:,} scene labels in a {w} × {h} image. Its {w*h*spec.get('channels',1):,} noise characters supply the initial states. The model samples {t} reverse steps in the font. {association}The training data uses variations of illustrated objects and procedural settings. Related words may resolve to the same subject. Unfamiliar words can be approximated or dropped.{camera}
 
-The [Neuron source repository](https://github.com/M4cs/Neuron.ttf) is private. The public-facing gallery contains no link to the private repository.
+The [complete Glyphs project](https://github.com/M4cs/Glyphs) and [Neuron source repository](https://github.com/M4cs/Neuron.ttf) are private. The [Railway service](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3) follows the Glyphs main branch. Its Caddy container serves only the static site. The check script in that repository compares the preview to the tracked release.
 
 ## Review the actual static package
 
@@ -96,7 +96,7 @@ The site has {entries} canonical entries including the gallery. The first Neuron
 
 ## Local checks
 
-The gallery test compares six prompt outputs and all {t+1} playback settings to the original TrueType font. It checks {w*h*(6+t):,} pixel centers, filters, prompt navigation, text inspection, flight playback and widths from 320 to 1920 pixels. {edits}The route test exercises all {len(rows)} experiments, the Studio build and {8+len(models)} proof pages. The build compares the compiled web font tables to the original TTF and verifies the hashes for the sampler and checkpoint. The archive test checks file contents after ZIP extraction and reassembles each TrueType download. Desktop viewports simulate phones. Physical phones, Safari and Firefox remain unverified.
+The gallery test compares six prompt outputs and all {t+1} playback settings to the original TrueType font. It checks {w*h*(6+t):,} pixel centers, filters, prompt navigation, text inspection, flight playback and widths from 320 to 1920 pixels. {edits}The route test exercises all {len(rows)} experiments, the Studio build and {8+len(models)} proof pages. The build compares the compiled web font tables to the original TTF and verifies the hashes for the sampler and checkpoint. The archive test checks file contents after ZIP extraction and reassembles each TrueType download. Desktop viewports simulate phones. These automated checks cover desktop Chrome and Edge. Physical phones and Safari remain unverified.
 
 | Item | Bytes | SHA-256 |
 | --- | ---: | --- |

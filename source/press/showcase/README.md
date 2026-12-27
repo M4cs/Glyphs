@@ -1,6 +1,6 @@
 # Glyph Arcade
 
-Build the unpublished gallery for `glyphs.maxbridgland.com` from the original arcade package and two matching Neuron labs. The static build uses Node 22 and Python 3.13 with their standard libraries. It works offline and has no deployment step.
+Build the static gallery for `glyphs.maxbridgland.com` from the original arcade package and two matching Neuron labs. The static build uses Node 22 and Python 3.13 with their standard libraries. It works offline and has no deployment step.
 
 ## Rebuild the preview
 
