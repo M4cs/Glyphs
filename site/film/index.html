@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="description" content="A playable 3D film written as one line of text. Watch it, edit a steering command or try the flight yourself.">
+<meta name="author" content="Max Bridgland">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; font-src 'self' data: file:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Slipstream · A film you can type · Glyph Arcade</title>
+<link rel="canonical" href="https://glyphs.maxbridgland.com/film/"><meta property="og:title" content="Slipstream · A film you can type"><meta property="og:description" content="Play a 32-second flight from one line of text, edit the letters and fly it yourself."><meta property="og:image" content="https://glyphs.maxbridgland.com/film/share.png"><meta property="og:url" content="https://glyphs.maxbridgland.com/film/"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="SlipstreamCut.ttf" as="font" type="font/ttf" crossorigin>
+<style>@font-face{font-family:Grotesk;src:url("../type/grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Plex;src:url("../type/mono.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--paper:#f7f5ee;--ink:#1d1d1b;--muted:#626059;--line:#cecdc4;--cream:#fffef9;--accent:#ff5829;--stage:#101b2d;--secondary:#aab9cb;--green:#82f9cf;--mono:Plex,Consolas,monospace;--body:Grotesk,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0 auto;padding:0 clamp(16px,3.4vw,64px);max-width:1552px;font:500 16px/1.42 var(--body)}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;min-width:0}
+button,.link{cursor:pointer;line-height:1;font-weight:650;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;border-radius:8px;min-height:40px;padding:0 14px;transition:background .12s,color .12s,box-shadow .12s,transform .12s;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled),.link:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.link:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #eb552c;outline-offset:3px}
+svg{display:block;flex-shrink:0;width:18px;height:18px}
+.solid,.plain{border:1.4px solid var(--ink)}
+.solid{background:var(--ink);color:white}
+.solid:hover{background:#3a3936}
+.plain{background:var(--cream)}
+.plain:hover:not(:disabled){box-shadow:0 2px var(--ink);transform:translateY(-1px)}
+.quiet:hover{background:#e9e7df}
+.orange{background:var(--accent);color:#180f0c}
+.orange:hover{background:#ff7749}
+.mast,.right,.intro,.intro>div,.brand,.row,footer,.cluster,.seg{display:flex;align-items:center}
+.mast,.intro,footer{justify-content:space-between;gap:12px}
+.mast{padding:18px 0;border-bottom:1.5px solid}
+.brand{font-size:22px;font-weight:700;line-height:1;letter-spacing:-.065em;gap:10px}
+.brand svg{width:36px;height:36px}
+.brand small{border-left:1px solid var(--line);padding:3px 0 3px 17px;margin-left:9px;font:500 12px/1.4 var(--mono);letter-spacing:.07em;color:var(--muted)}
+.right,.row{gap:10px}
+.intro{margin:24px 0}
+.intro>div:first-child{gap:24px;align-items:baseline}
+.intro p{margin:0;font-size:18px;letter-spacing:-.035em;color:var(--muted)}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.05}
+h1{font-size:clamp(50px,4.5vw,72px);letter-spacing:-.075em}
+h1 span{color:#ef4819}
+h2{font-size:30px;letter-spacing:-.05em}
+h3{font-size:21px;letter-spacing:-.035em}
+code,kbd,.amount,footer{font:500 12px/1.3 var(--mono);letter-spacing:.035em}
+footer{margin:34px 0 26px;font-size:11px;color:var(--muted)}
+.player{overflow:hidden;background:var(--stage);border-radius:15px;border:1px solid #131b28;color:white}
+.stage,.thumb{margin:0;aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;background:var(--stage)}
+.stage{touch-action:none;user-select:none;cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.render{position:absolute;inset:0;font:56.25cqw/1 Facet;font-kerning:normal;letter-spacing:0;white-space:pre;font-feature-settings:"rlig" 1,"kern" 1;margin:0;overflow:hidden;direction:ltr;text-transform:none;pointer-events:none}
+.render[data-mode="1"]{font-feature-settings:"rlig" 1,"kern" 1,"ss01" 1}
+.render[data-mode="2"]{font-feature-settings:"rlig" 1,"kern" 1,"ss02" 1}
+.letters .stage{cursor:text;touch-action:auto;user-select:text}
+.letters .stage .render{font:clamp(14px,1.9cqw,23px)/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;padding:4%;pointer-events:auto;color:var(--green)}
+.letters .stage :is(.osd,.tag,.tutorial){display:none}
+.osd,.tag,.tutorial{position:absolute;display:flex;align-items:center;gap:8px;color:var(--secondary);font:500 clamp(9px,1.4cqw,12px)/1.4 var(--mono);letter-spacing:.075em;user-select:none;pointer-events:none}
+.osd{top:4.6%;left:3%;color:white}
+.led{display:inline-block;height:8px;width:8px;background:var(--green);border-radius:50%}
+.tag{top:4.6%;right:3%}
+.tutorial{left:3%;bottom:4.6%;letter-spacing:0;gap:0}
+.tutorial span{display:inline-flex;gap:7px;align-items:center}
+.tutorial span+span:before{content:"·";margin:0 6px 0 12px}
+.tutorial svg{width:15px;height:15px}
+.transport{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#19283e;border-top:1px solid #344156}
+.cluster,.seg{gap:3px}
+.transport button{min-height:36px;font-size:14px;color:#e6effb;padding:0 11px}
+.transport button:hover:not(.orange,[aria-pressed=true]){background:#35445b}
+.transport .orange{color:#1f140e;min-width:96px}
+.seg{background:#0d1726;padding:4px;border-radius:9px}
+.seg button{font-size:13px;min-height:31px;min-width:62px;border-radius:6px}
+.seg button[aria-pressed=true],#letters[aria-pressed=true]{color:var(--ink);background:#f7f5ee}
+#play span{display:inline-flex;align-items:center;gap:6px}
+#play[aria-pressed=true] .off,#play[aria-pressed=false] .on{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;width:100vw;background:#07111c;border:0;border-radius:0}
+.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 70px)*16/9))}
+.player:fullscreen>.transport{width:min(100%,1200px);border-radius:0 0 12px 12px}
+.toast,#hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 18px;border-radius:10px;z-index:10;max-width:90vw;width:max-content;font-size:14px;box-shadow:0 2px 14px #0002}
+#hint{position:absolute}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:18px;min-height:66px;font-size:20px;font-weight:650;letter-spacing:-.04em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-weight:500;font-size:24px}
+details[open] summary:after{content:"−"}
+summary:hover:after{color:#f24d1c}
+.amount{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:.05em}
+.inside{padding:6px 0 24px}
+.inside p{color:#504f49;margin:0 0 14px;font-size:15px;max-width:85ch}
+.inside b{color:var(--ink)}
+.row{flex-wrap:wrap}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 32px}
+.explain h3{margin:10px 0}
+.explain article code{color:#c6360c}
+.explain .whole{grid-column:1/-1;max-width:none;margin:0}
+dialog{border:1.5px solid var(--ink);border-radius:16px;padding:28px;color:var(--ink);background:var(--cream);width:min(90vw,480px);box-shadow:0 4px 0}
+dialog::backdrop{background:#07162799}
+dialog p{font-size:15px;color:#44413b}
+[role=alert],#editor-status{color:#a72706;font-size:14px;background:#ffebe3;padding:10px;margin:10px 0;border-radius:5px}
+@media(max-width:1060px){.intro p{font-size:16px}.intro>div:first-child{gap:14px}.mast,.intro{flex-wrap:wrap}.transport{padding:10px 8px}.transport button{padding:0 8px}.seg button{min-width:44px}.transport .orange{min-width:84px}}
+@media(max-width:850px){.intro>div:first-child{display:block}.intro p{margin-top:2px}.intro{margin:18px 0}.brand small{display:none}.mast{padding:13px 0}.explain{grid-template-columns:1fr;gap:12px}}
+@media(max-width:640px){.mast .quiet,.tag,.tutorial span+span{display:none}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}.mast .right{gap:8px}.mast button,.mast .link{font-size:12px;min-height:34px;padding:0 9px}.intro{align-items:flex-start;gap:14px}.intro .right{flex-wrap:wrap;gap:8px}.intro .right button{padding:0 10px;font-size:13px;min-height:35px}.player{border-radius:11px}.transport{gap:4px;padding:8px 6px}.transport button{min-height:32px;font-size:12px;gap:3px;padding:0 6px}.seg button{min-width:unset;min-height:26px}.cluster,.seg{gap:1px}.seg{padding:3px}.transport .orange{min-width:34px}#play span{font-size:0;gap:0}#letters span{display:none}.transport svg{width:16px;height:16px}.tutorial{font-size:10px}.osd,.tag{font-size:9px}.led{width:6px;height:6px}summary{font-size:17px;gap:8px;min-height:56px}.amount{font-size:10px}.row{gap:8px}.row button{padding:0 10px;font-size:13px}footer{font-size:10px}.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 54px)*16/9))}}
+@media(max-width:375px){body{padding:0 11px}.intro .right button{font-size:12px;padding:0 7px}.intro .right button svg{width:14px}.brand{font-size:17px}.transport button{padding:0 5px}.amount{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* A stable em size gives every one-unit strip three device-independent pixels
+   before scaling the whole line, including on a narrow display. */
+.player:not(.letters) .stage .render{font-size:648px;height:648px;right:auto;bottom:auto;width:max-content;transform-origin:top left;transform:scale(tan(atan2(100cqw,1152px)));will-change:transform;overflow:visible}
+
+@font-face{font-family:Cut;src:url("SlipstreamCut.ttf") format("truetype");font-display:block}
+body{max-width:1360px}
+main{width:min(100%,max(740px,calc((100svh - 260px)*16/9)),1130px);margin-inline:auto}
+.headline,.movie-title,.bar,.bar label,.bar label>span,.action,footer a{display:flex;align-items:center}
+.headline{justify-content:space-between;gap:14px;margin:22px 0 18px}
+.movie-title{gap:17px;align-items:baseline}
+h1{font-size:clamp(41px,4.5vw,65px)}
+.movie-title p{margin:0;font-size:clamp(16px,1.45vw,22px);letter-spacing:-.05em;color:var(--muted)}
+.meter{font:500 11px/1.5 var(--mono);color:var(--muted);letter-spacing:.06em}
+.meter b{color:#ee491e;margin-inline:4px}
+.viewer{color:white;background:#0c182b;border:2px solid #101b29;border-radius:14px;box-shadow:0 4px #111a2c;overflow:hidden;--play:running}
+.viewer figure{aspect-ratio:16/9;container-type:inline-size;margin:0;position:relative;overflow:hidden}
+.viewer pre{font:648px/1 Cut;position:absolute;left:0;top:0;width:1152px;height:648px;transform-origin:0 0;transform:scale(tan(atan2(100cqw,1152px)));will-change:transform;overflow:hidden;white-space:pre;margin:0;font-kerning:normal;cursor:default;pointer-events:none;caret-color:transparent;user-select:none;font-synthesis:none;letter-spacing:0}
+.track{height:3px;background:#2b364a}
+.time{height:3px;background:#ff643e;transform-origin:left}
+.bar{padding:9px 13px;gap:6px;min-height:54px}
+.bar label,.bar label>span,.action,footer a{gap:7px}
+.bar label{cursor:pointer;justify-content:center;border-radius:7px;min-height:35px;padding:0 12px;font:600 14px/1 var(--body);position:relative}
+.bar input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.bar .b,.bar label:has(:checked)>.a{display:none}
+.bar label:has(:checked)>.b{display:flex}
+.bar .pause,.bar .raw{background:#22324b;min-width:91px}
+.bar .raw{min-width:112px}
+.bar .jump{min-width:91px}
+.fixed{margin-left:auto;padding-right:10px;font:500 12px/1 var(--mono);color:#9aabc3}
+.bar label:hover,.bar .jump:has(:checked){background:#344760}
+.bar .raw:has(:checked){color:#111c29;background:#7bf1cf}
+.bar label:has(input:focus-visible){outline:2px solid #ff6633;outline-offset:2px}
+.viewer:has(#pause:checked){--play:paused}
+.viewer pre,.time{animation-play-state:var(--play)}
+.viewer:has(#raw:checked) pre,.viewer:has(#raw:checked) .time{animation-play-state:paused}
+.viewer:has(#raw:checked) pre{width:100%;height:100%;transform:none;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;color:#8df8db;background:#071321;font:clamp(14px,1.85cqw,22px)/1.42 var(--mono);padding:3.5%;user-select:text;pointer-events:auto;cursor:text;caret-color:#ff6a38;outline:0}
+.viewer:has(#raw:checked) pre:focus{box-shadow:inset 0 0 0 2px #ff643e}
+.viewer pre::selection{background:#ff7041;color:#0c1928}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:30px 6%;margin:34px 0 48px}
+.about h2{font-size:25px}
+.about p{font:450 16px/1.53 var(--body);color:#4c4c46;margin:10px 0;letter-spacing:-.022em}
+.about code{font:600 .87em/1 var(--mono);color:#b9340e}
+.about .editnote{font-size:14px;color:var(--muted)}
+.action{display:inline-flex;min-height:36px;margin-right:15px;font-weight:650;font-size:14px}
+.action:hover,footer a:hover{color:#c63812}
+.action svg,footer a svg{width:15px;height:15px}
+@media(max-width:800px){main{width:100%}.meter{font-size:10px}.movie-title p{display:none}.about{gap:24px}.fixed{font-size:10px}.bar label{min-width:0!important;padding:0 9px}}
+@media(max-width:645px){.bar{gap:1px;padding:8px}.bar label{font-size:13px}.bar label,.bar label>span{gap:5px}.bar .pause>span span,.fixed{display:none}.bar .raw{margin-left:auto}.meter{font-size:9px;letter-spacing:0}.meter b{margin-inline:0}.about{grid-template-columns:1fr;margin:29px 0 30px;gap:13px}.about h2{font-size:23px}.headline{margin:19px 0 14px}}
+@media(max-width:455px){.meter{display:none}.headline{margin-top:17px}.movie-title{display:block}.movie-title p{display:block;font-size:15px;margin-top:5px}.bar .jump svg{display:none}.bar label{padding-inline:7px}}
+@media(max-width:360px){.bar .again svg{display:none}.bar .jump{font-size:12px}.bar .again{font-size:12px}.bar label{padding-inline:6px}.bar .raw svg{width:15px}.bar{padding-inline:6px}.action{margin-right:12px}}
+@media(prefers-reduced-motion:reduce){.viewer{--play:paused}.viewer:has(#pause:checked){--play:running}.bar .pause .a,.bar .pause:has(:checked)>.b{display:none}.bar .pause .b,.bar .pause:has(:checked)>.a{display:flex}}
+
+
+@property --tick{syntax:"<integer>";inherits:false;initial-value:0}
+@supports (font-feature-settings:"ss04" calc(mod(round(down, 3 / 2, 1), 2))){
+.viewer pre{font-feature-settings:"rlig" 1,"kern" 1,"ss01" var(--ends,0),"ss02" var(--scan,0),"ss03" 1,
+  "ss04" calc(mod(round(down, var(--tick) / 1, 1), 2)),
+  "ss05" calc(mod(round(down, var(--tick) / 2, 1), 2)),
+  "ss06" calc(mod(round(down, var(--tick) / 4, 1), 2)),
+  "ss07" calc(mod(round(down, var(--tick) / 8, 1), 2)),
+  "ss08" calc(mod(round(down, var(--tick) / 16, 1), 2)),
+  "ss09" calc(mod(round(down, var(--tick) / 32, 1), 2)),
+  "ss10" calc(mod(round(down, var(--tick) / 64, 1), 2)),
+  "ss11" calc(mod(round(down, var(--tick) / 128, 1), 2)),
+  "ss12" calc(mod(round(down, var(--tick) / 256, 1), 2)),
+  "ss13" calc(mod(round(down, var(--tick) / 512, 1), 2))}
+}
+@keyframes axis0{from{font-variation-settings:"PLAY" 0}to{font-variation-settings:"PLAY" 512}}
+@keyframes speed0{from{--tick:0}to{--tick:512}}
+@keyframes time0{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.viewer pre,.viewer .time{animation-duration:32s;animation-delay:.5s;animation-timing-function:steps(512,end);animation-fill-mode:both;animation-iteration-count:infinite}
+.viewer pre{animation-name:axis0}
+.viewer .time{animation-name:time0}
+@supports(font-feature-settings:"ss04" calc(mod(round(down,3 / 2,1),2))){
+.viewer pre{animation-name:speed0;font-variation-settings:normal}
+}
+@keyframes axis1{from{font-variation-settings:"PLAY" 0}to{font-variation-settings:"PLAY" 512}}
+@keyframes speed1{from{--tick:0}to{--tick:512}}
+@keyframes time1{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.viewer:has(#again:checked) pre,.viewer:has(#again:checked) .time{animation-duration:32s;animation-delay:0s;animation-timing-function:steps(512,end);animation-fill-mode:both;animation-iteration-count:infinite}
+.viewer:has(#again:checked) pre{animation-name:axis1}
+.viewer:has(#again:checked) .time{animation-name:time1}
+@supports(font-feature-settings:"ss04" calc(mod(round(down,3 / 2,1),2))){
+.viewer:has(#again:checked) pre{animation-name:speed1;font-variation-settings:normal}
+}
+@keyframes axis2{from{font-variation-settings:"PLAY" 396}to{font-variation-settings:"PLAY" 512}}
+@keyframes speed2{from{--tick:396}to{--tick:512}}
+@keyframes time2{from{transform:scaleX(0.7734375)}to{transform:scaleX(1)}}
+.viewer:has(#jump:checked) pre,.viewer:has(#jump:checked) .time{animation-duration:7.25s;animation-delay:0s;animation-timing-function:steps(116,end);animation-fill-mode:both;animation-iteration-count:infinite}
+.viewer:has(#jump:checked) pre{animation-name:axis2}
+.viewer:has(#jump:checked) .time{animation-name:time2}
+@supports(font-feature-settings:"ss04" calc(mod(round(down,3 / 2,1),2))){
+.viewer:has(#jump:checked) pre{animation-name:speed2;font-variation-settings:normal}
+}
+@keyframes axis3{from{font-variation-settings:"PLAY" 396}to{font-variation-settings:"PLAY" 512}}
+@keyframes speed3{from{--tick:396}to{--tick:512}}
+@keyframes time3{from{transform:scaleX(0.7734375)}to{transform:scaleX(1)}}
+.viewer:has(#jump:checked):has(#again:checked) pre,.viewer:has(#jump:checked):has(#again:checked) .time{animation-duration:7.25s;animation-delay:0s;animation-timing-function:steps(116,end);animation-fill-mode:both;animation-iteration-count:infinite}
+.viewer:has(#jump:checked):has(#again:checked) pre{animation-name:axis3}
+.viewer:has(#jump:checked):has(#again:checked) .time{animation-name:time3}
+@supports(font-feature-settings:"ss04" calc(mod(round(down,3 / 2,1),2))){
+.viewer:has(#jump:checked):has(#again:checked) pre{animation-name:speed3;font-variation-settings:normal}
+}</style>
+</head>
+<body>
+<header class="mast">
+  <a href="../#collection" class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" class="symbol">
+<path fill="#ff5829" d="M8 4H32V8H36V12H40V32H36V36H28V32H24V28H16V32H12V36H4V32H0V12H4V8H8Z"/>
+<path class="eyes" fill="#fff5df" d="M8 15H12V11H16V15H20V19H16V23H12V19H8ZM26 11H30V15H26ZM30 17H34V21H30ZM24 19H28V23H24Z"/></svg> Glyph Arcade</a>
+  <div class="right"><a href="Slipstream-Cut.mp4" class="link quiet" download><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> MP4 with sound</a><a href="../flight/" class="link solid"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 9 11l-7 4v2l8-2v4l-2 2h8l-2-2v-4l8 2v-2l-7-4Z"/></svg> Fly it yourself</a></div>
+</header>
+<main>
+  <section class="headline">
+    <div class="movie-title"><h1>Slipstream<span>.</span></h1><p>A film you can type</p></div>
+    <span class="meter">32 SEC <b>/</b> 1 LINE <b>/</b> SILENT</span>
+  </section>
+  <div class="viewer">
+    <figure><pre id="display" aria-label="Slipstream flight. Choose Edit text to change the commands." contenteditable="plaintext-only" translate="no" spellcheck="false" autocapitalize="off" autocorrect="off">xdddbbbbaaabbbbbbbbbbbbbzzzaaaaaaaabbbbbbbbbbbbbbbbbbbbbqqqqqqwwwbbbbbbbbbbbbbbbbbbbbbbbcdddddddddddddddddbbbbbbbbbbbbbbccccccccccdddbbbbbbbbbbbbbbbbbbbeewwwwwwwwwbbbbbbbbbbbbbbbbbbbbbqaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbzzzzzzzaaaaaaabbbbbbbbbbbbbbbbbbccccccccbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeddddddddddddbbbbbbbbbbbbbqqqqqqqwwbbbbbbbbbbbbbbbbbbbbbbbzzzzssssbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbTX128Y180Z034X063Y180Z222X063Y180Z034I128J038K128C097TX063Y180Z222X128Y180Z034X128Y180Z222I128J038K128C097TX063Y180Z034X060Y180Z222X060Y180Z034I128J038K128C087TX060Y180Z222X063Y180Z034X063Y180Z222I128J038K128C087TX060Y180Z034X055Y180Z222X055Y180Z034I128J038K128C085TX055Y180Z222X060Y180Z034X060Y180Z222I128J038K128C085TX128Y180Z034X193Y180Z034X193Y180Z222I128J038K128C097TX193Y180Z222X128Y180Z222X128Y180Z034I128J038K128C097TX193Y180Z034X196Y180Z034X196Y180Z222I128J038K128C087TX196Y180Z222X193Y180Z222X193Y180Z034I128J038K128C087TX196Y180Z034X201Y180Z034X201Y180Z222I128J038K128C085TX201Y180Z222X196Y180Z222X196Y180Z034I128J038K128C085TX128Y180Z036X063Y180Z220X063Y180Z036I128J038K128C083TX063Y180Z220X128Y180Z036X128Y180Z220I128J038K128C083TX063Y180Z036X060Y180Z220X060Y180Z036I128J038K128C073TX060Y180Z220X063Y180Z036X063Y180Z220I128J038K128C073TX060Y180Z036X055Y180Z220X055Y180Z036I128J038K128C071TX055Y180Z220X060Y180Z036X060Y180Z220I128J038K128C071TX128Y180Z036X193Y180Z036X193Y180Z220I128J038K128C083TX193Y180Z220X128Y180Z220X128Y180Z036I128J038K128C083TX193Y180Z036X196Y180Z036X196Y180Z220I128J038K128C073TX196Y180Z220X193Y180Z220X193Y180Z036I128J038K128C073TX196Y180Z036X201Y180Z036X201Y180Z220I128J038K128C071TX201Y180Z220X196Y180Z220X196Y180Z036I128J038K128C071TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C103TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C103TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C109TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C101TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C109TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C101TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C117TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C117TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C123TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C115TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C123TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C115TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C131TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C131TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C137TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C129TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C137TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C129TX047Y180Z128X061Y180Z128X042Y113Z128I128J128K038C057TX042Y113Z128X035Y108Z128X047Y180Z128I128J128K038C060TX042Y113Z128X061Y180Z128X056Y180Z134I196J109K184C067TX042Y113Z128X037Y103Z128X035Y108Z128I128J128K038C062TX209Y180Z128X214Y113Z128X195Y180Z128I128J128K038C057TX214Y113Z128X209Y180Z128X221Y108Z128I128J128K038C060TX214Y113Z128X200Y180Z134X195Y180Z128I060J109K184C067TX214Y113Z128X221Y108Z128X219Y103Z128I128J128K038C062TX139Y102Z128X149Y119Z129X154Y117Z128I115J141K040C031TX149Y119Z129X139Y102Z128X137Y107Z129I115J141K040C039TX154Y117Z128X149Y137Z129X154Y139Z128I110J128K040C031TX149Y137Z129X154Y117Z128X149Y119Z129I110J128K040C039TX156Y122Z127X156Y134Z127X164Y128Z127I128J128K038C039TX154Y139Z128X137Y149Z129X139Y154Z128I115J115K040C031TX137Y149Z129X154Y139Z128X149Y137Z129I115J115K040C039TX139Y154Z128X119Y149Z129X117Y154Z128I128J110K040C031TX119Y149Z129X139Y154Z128X137Y149Z129I128J110K040C039TX134Y156Z127X122Y156Z127X128Y164Z127I128J128K038C039TX117Y154Z128X107Y137Z129X102Y139Z128I141J115K040C031TX107Y137Z129X117Y154Z128X119Y149Z129I141J115K040C039TX102Y139Z128X107Y119Z129X102Y117Z128I146J128K040C031TX107Y119Z129X102Y139Z128X107Y137Z129I146J128K040C039TX100Y134Z127X100Y122Z127X092Y128Z127I128J128K038C039TX102Y117Z128X119Y107Z129X117Y102Z128I141J141K040C031TX119Y107Z129X102Y117Z128X107Y119Z129I141J141K040C039TX117Y102Z128X137Y107Z129X139Y102Z128I128J146K040C031TX137Y107Z129X117Y102Z128X119Y107Z129I128J146K040C039TX122Y100Z127X134Y100Z127X128Y092Z127I128J128K038C039TX047Y180Z128X061Y180Z128X042Y113Z128I128J128K038C043TX042Y113Z128X035Y108Z128X047Y180Z128I128J128K038C046TX042Y113Z128X061Y180Z128X056Y180Z134I196J109K184C053TX042Y113Z128X037Y103Z128X035Y108Z128I128J128K038C048TX209Y180Z128X214Y113Z128X195Y180Z128I128J128K038C043TX214Y113Z128X209Y180Z128X221Y108Z128I128J128K038C046TX214Y113Z128X200Y180Z134X195Y180Z128I060J109K184C053TX214Y113Z128X221Y108Z128X219Y103Z128I128J128K038C048TX139Y102Z128X149Y119Z129X154Y117Z128I115J141K040C016TX149Y119Z129X139Y102Z128X137Y107Z129I115J141K040C026TX154Y117Z128X149Y137Z129X154Y139Z128I110J128K040C023TX149Y137Z129X154Y117Z128X149Y119Z129I110J128K040C026TX156Y122Z127X156Y134Z127X164Y128Z127I128J128K038C026TX154Y139Z128X137Y149Z129X139Y154Z128I115J115K040C016TX137Y149Z129X154Y139Z128X149Y137Z129I115J115K040C026TX139Y154Z128X119Y149Z129X117Y154Z128I128J110K040C023TX119Y149Z129X139Y154Z128X137Y149Z129I128J110K040C026TX134Y156Z127X122Y156Z127X128Y164Z127I128J128K038C026TX117Y154Z128X107Y137Z129X102Y139Z128I141J115K040C016TX107Y137Z129X117Y154Z128X119Y149Z129I141J115K040C026TX102Y139Z128X107Y119Z129X102Y117Z128I146J128K040C023TX107Y119Z129X102Y139Z128X107Y137Z129I146J128K040C026TX100Y134Z127X100Y122Z127X092Y128Z127I128J128K038C026TX102Y117Z128X119Y107Z129X117Y102Z128I141J141K040C016TX119Y107Z129X102Y117Z128X107Y119Z129I141J141K040C026TX117Y102Z128X137Y107Z129X139Y102Z128I128J146K040C023TX137Y107Z129X117Y102Z128X119Y107Z129I128J146K040C026TX122Y100Z127X134Y100Z127X128Y092Z127I128J128K038C026TX128Y128Z152X123Y129Z132X128Y122Z131I057J075K143C000TX128Y122Z131X123Y129Z132X124Y125Z126I059J075K152C003TX128Y122Z131X124Y125Z126X128Y124Z118I085J050K116C003TX124Y125Z126X122Y129Z118X128Y124Z118I072J061K108C001TX124Y125Z126X123Y129Z132X122Y129Z118I043J098K134C000TX128Y124Z118X122Y129Z118X128Y131Z118I128J128K038C005TX128Y126Z117X124Y128Z117X128Y129Z117I128J128K038C002TX125Y128Z139X112Y128Z125X123Y129Z132I147J042K110C000TX123Y129Z132X112Y128Z125X122Y129Z118I137J038K127C000TX122Y129Z118X112Y128Z125X111Y127Z116I143J040K136C002TX121Y130Z118X122Y129Z118X111Y127Z116I142J142K040C001TX112Y128Z125X105Y126Z116X111Y127Z116I143J040K136C002TX111Y127Z116X106Y122Z116X105Y126Z116I128J128K038C000TX121Y125Z118X121Y129Z135X117Y129Z118I065J065K143C004TX117Y129Z118X121Y129Z135X121Y132Z118I075J199K141C001TX121Y132Z118X121Y129Z135X124Y129Z118I191J191K139C001TX124Y129Z118X121Y129Z135X121Y125Z118I199J075K141C000TX121Y125Z118X117Y129Z118X121Y129Z110I068J068K098C003TX117Y129Z118X121Y132Z118X121Y129Z110I076J197K102C011TX121Y132Z118X124Y129Z118X121Y129Z110I190J190K105C003TX124Y129Z118X121Y125Z118X121Y129Z110I197J076K102C011TX121Y126Z125X116Y117Z116X119Y127Z117I212J105K104C002TX121Y126Z125X119Y127Z117X116Y117Z116I044J151K152C001TX128Y128Z152X128Y122Z131X133Y129Z132I199J075K143C000TX128Y122Z131X132Y125Z126X133Y129Z132I197J075K152C003TX128Y122Z131X128Y124Z118X132Y125Z126I171J050K116C003TX132Y125Z126X128Y124Z118X134Y129Z118I184J061K108C001TX132Y125Z126X134Y129Z118X133Y129Z132I213J098K134C000TX128Y124Z118X128Y131Z118X134Y129Z118I128J128K038C005TX128Y126Z117X128Y129Z117X132Y128Z117I128J128K038C002TX131Y128Z139X133Y129Z132X144Y128Z125I109J042K110C000TX133Y129Z132X134Y129Z118X144Y128Z125I119J038K127C000TX134Y129Z118X145Y127Z116X144Y128Z125I113J040K136C002TX135Y130Z118X145Y127Z116X134Y129Z118I114J142K040C001TX144Y128Z125X145Y127Z116X151Y126Z116I113J040K136C002TX145Y127Z116X151Y126Z116X150Y122Z116I128J128K038C000TX135Y125Z118X139Y129Z118X135Y129Z135I191J065K143C004TX139Y129Z118X135Y132Z118X135Y129Z135I181J199K141C001TX135Y132Z118X132Y129Z118X135Y129Z135I065J191K139C001TX132Y129Z118X135Y125Z118X135Y129Z135I057J075K141C000TX135Y125Z118X135Y129Z110X139Y129Z118I188J068K098C003TX139Y129Z118X135Y129Z110X135Y132Z118I180J197K102C011TX135Y132Z118X135Y129Z110X132Y129Z118I066J190K105C003TX132Y129Z118X135Y129Z110X135Y125Z118I059J076K102C011TX135Y126Z125X137Y127Z117X140Y117Z116I044J105K104C002TX135Y126Z125X140Y117Z116X137Y127Z117I212J151K152C001H</pre></figure>
+    <div class="track"><div class="time"></div></div>
+    <div class="bar">
+      <label class="pause"><input type="checkbox" id="pause" aria-label="Toggle playback"><span class="a"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5v14m8-14v14"/></svg> <span>Pause</span></span><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4v16l14-8Z"/></svg> <span>Play</span></span></label>
+      <label class="again"><input type="checkbox" id="again" aria-label="Restart this section"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M20 7v6h-6M4 17v-6h6M4 11a8 8 0 0 1 15-3l1 5M4 11v3a8 8 0 0 0 14 3"/></svg> Replay</label>
+      <label class="jump"><input type="checkbox" id="jump" aria-label="Jump to the ending"><span class="a">Ending <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg></span><span class="b">Full film</span></label>
+      <span class="fixed">SlipstreamCut.ttf</span>
+      <label class="raw"><input type="checkbox" id="raw" aria-label="Edit text"><span class="a"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> Edit text</span><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4v16l14-8Z"/></svg> View film</span></label>
+    </div>
+  </div>
+  <section class="about">
+    <article>
+      <h2>Change the flight</h2>
+      <p>Choose <b>Edit text</b>. Replace the first <code>ddd</code> after <code>x</code> with <code>aaa</code>. Choose <b>View film</b> and <b>Replay</b>. The ship now banks left. Reload to reset.</p>
+      <p class="editnote">Keep the same number of characters. The uppercase <code>T</code> starts the 3D data.</p>
+    </article>
+    <article>
+      <h2>Inside the type</h2>
+      <p>This line contains 384 moves and 144 triangles. CSS advances a clock. The typeface flies the route, draws the 3D scene, then prints the letters it read. No JavaScript runs on this page.</p>
+      <a class="action" href="SlipstreamCut.ttf" download><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Font</a><a class="action" href="Slipstream.txt" download><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Text</a><a class="action" href="Slipstream-Cut-proof.zip" download><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Two-file proof</a>
+    </article>
+  </section>
+</main>
+<footer><a href="../#collection">← All experiments</a><a href="Slipstream-Cut.mp4">Watch with sound <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<!-- GLYPH ARCADE    /    Max Bridgland
+
+Original games, procedural scenes, compiler and player built for Glyph Arcade. Inspired by Taylor’s smart font demonstrations at https://taylor.fyi/smartfonts/. The optional debugger uses HarfBuzz and harfbuzzjs. Game artwork and the interface include lettering from Space Grotesk and IBM Plex Mono. Their licenses follow.
+
+—————————————————————————————————————————————
+
+notices
+
+HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
+For parts of HarfBuzz that are licensed under different licenses see individual
+files names COPYING in subdirectories where applicable.
+
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+
+For full copyright notices consult the individual files in the package.
+
+
+Permission is hereby granted, without written agreement and without
+license or royalty fees, to use, copy, modify, and distribute this
+software and its documentation for any purpose, provided that the
+above copyright notice and the following two paragraphs appear in
+all copies of this software.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
+
+—————————————————————————————————————————————
+
+harfbuzzjs
+
+Copyright (c) 2019-2026 The harfbuzzjs project authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+space-grotesk
+
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+ibm-plex-mono
+
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</body>
+</html>

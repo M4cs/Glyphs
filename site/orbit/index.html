@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="description" content="Type one word to build a moving 3D sculpture inside Orbit.ttf. Export an interactive page with no scripts.">
+<meta name="author" content="Max Bridgland">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Orbit.ttf · A word in 3D / Glyph Arcade</title>
+<link rel="canonical" href="https://glyphs.maxbridgland.com/orbit/"><meta property="og:title" content="Orbit.ttf · A word in 3D"><meta property="og:description" content="Type a word. Watch the letters lift off the page and turn into a sculpture."><meta property="og:url" content="https://glyphs.maxbridgland.com/orbit/"><meta property="og:image" content="https://glyphs.maxbridgland.com/orbit/share.png"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="font" type="font/ttf" href="Orbit.ttf" crossorigin>
+<style id="face">@font-face{font-family:Orbit;src:url("Orbit.ttf") format("truetype");font-display:block}</style>
+<style>@font-face{font-family:Grotesk;src:url("../type/grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Plex;src:url("../type/mono.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--paper:#f7f5ee;--ink:#1d1d1b;--muted:#626059;--line:#cecdc4;--cream:#fffef9;--accent:#ff5829;--stage:#101b2d;--secondary:#aab9cb;--green:#82f9cf;--mono:Plex,Consolas,monospace;--body:Grotesk,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0 auto;padding:0 clamp(16px,3.4vw,64px);max-width:1552px;font:500 16px/1.42 var(--body)}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;min-width:0}
+button,.link{cursor:pointer;line-height:1;font-weight:650;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;border-radius:8px;min-height:40px;padding:0 14px;transition:background .12s,color .12s,box-shadow .12s,transform .12s;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled),.link:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.link:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #eb552c;outline-offset:3px}
+svg{display:block;flex-shrink:0;width:18px;height:18px}
+.solid,.plain{border:1.4px solid var(--ink)}
+.solid{background:var(--ink);color:white}
+.solid:hover{background:#3a3936}
+.plain{background:var(--cream)}
+.plain:hover:not(:disabled){box-shadow:0 2px var(--ink);transform:translateY(-1px)}
+.quiet:hover{background:#e9e7df}
+.orange{background:var(--accent);color:#180f0c}
+.orange:hover{background:#ff7749}
+.mast,.right,.intro,.intro>div,.brand,.row,footer,.cluster,.seg{display:flex;align-items:center}
+.mast,.intro,footer{justify-content:space-between;gap:12px}
+.mast{padding:18px 0;border-bottom:1.5px solid}
+.brand{font-size:22px;font-weight:700;line-height:1;letter-spacing:-.065em;gap:10px}
+.brand svg{width:36px;height:36px}
+.brand small{border-left:1px solid var(--line);padding:3px 0 3px 17px;margin-left:9px;font:500 12px/1.4 var(--mono);letter-spacing:.07em;color:var(--muted)}
+.right,.row{gap:10px}
+.intro{margin:24px 0}
+.intro>div:first-child{gap:24px;align-items:baseline}
+.intro p{margin:0;font-size:18px;letter-spacing:-.035em;color:var(--muted)}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.05}
+h1{font-size:clamp(50px,4.5vw,72px);letter-spacing:-.075em}
+h1 span{color:#ef4819}
+h2{font-size:30px;letter-spacing:-.05em}
+h3{font-size:21px;letter-spacing:-.035em}
+code,kbd,.amount,footer{font:500 12px/1.3 var(--mono);letter-spacing:.035em}
+footer{margin:34px 0 26px;font-size:11px;color:var(--muted)}
+.player{overflow:hidden;background:var(--stage);border-radius:15px;border:1px solid #131b28;color:white}
+.stage,.thumb{margin:0;aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;background:var(--stage)}
+.stage{touch-action:none;user-select:none;cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.render{position:absolute;inset:0;font:56.25cqw/1 Facet;font-kerning:normal;letter-spacing:0;white-space:pre;font-feature-settings:"rlig" 1,"kern" 1;margin:0;overflow:hidden;direction:ltr;text-transform:none;pointer-events:none}
+.render[data-mode="1"]{font-feature-settings:"rlig" 1,"kern" 1,"ss01" 1}
+.render[data-mode="2"]{font-feature-settings:"rlig" 1,"kern" 1,"ss02" 1}
+.letters .stage{cursor:text;touch-action:auto;user-select:text}
+.letters .stage .render{font:clamp(14px,1.9cqw,23px)/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;padding:4%;pointer-events:auto;color:var(--green)}
+.letters .stage :is(.osd,.tag,.tutorial){display:none}
+.osd,.tag,.tutorial{position:absolute;display:flex;align-items:center;gap:8px;color:var(--secondary);font:500 clamp(9px,1.4cqw,12px)/1.4 var(--mono);letter-spacing:.075em;user-select:none;pointer-events:none}
+.osd{top:4.6%;left:3%;color:white}
+.led{display:inline-block;height:8px;width:8px;background:var(--green);border-radius:50%}
+.tag{top:4.6%;right:3%}
+.tutorial{left:3%;bottom:4.6%;letter-spacing:0;gap:0}
+.tutorial span{display:inline-flex;gap:7px;align-items:center}
+.tutorial span+span:before{content:"·";margin:0 6px 0 12px}
+.tutorial svg{width:15px;height:15px}
+.transport{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#19283e;border-top:1px solid #344156}
+.cluster,.seg{gap:3px}
+.transport button{min-height:36px;font-size:14px;color:#e6effb;padding:0 11px}
+.transport button:hover:not(.orange,[aria-pressed=true]){background:#35445b}
+.transport .orange{color:#1f140e;min-width:96px}
+.seg{background:#0d1726;padding:4px;border-radius:9px}
+.seg button{font-size:13px;min-height:31px;min-width:62px;border-radius:6px}
+.seg button[aria-pressed=true],#letters[aria-pressed=true]{color:var(--ink);background:#f7f5ee}
+#play span{display:inline-flex;align-items:center;gap:6px}
+#play[aria-pressed=true] .off,#play[aria-pressed=false] .on{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;width:100vw;background:#07111c;border:0;border-radius:0}
+.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 70px)*16/9))}
+.player:fullscreen>.transport{width:min(100%,1200px);border-radius:0 0 12px 12px}
+.toast,#hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 18px;border-radius:10px;z-index:10;max-width:90vw;width:max-content;font-size:14px;box-shadow:0 2px 14px #0002}
+#hint{position:absolute}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:18px;min-height:66px;font-size:20px;font-weight:650;letter-spacing:-.04em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-weight:500;font-size:24px}
+details[open] summary:after{content:"−"}
+summary:hover:after{color:#f24d1c}
+.amount{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:.05em}
+.inside{padding:6px 0 24px}
+.inside p{color:#504f49;margin:0 0 14px;font-size:15px;max-width:85ch}
+.inside b{color:var(--ink)}
+.row{flex-wrap:wrap}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 32px}
+.explain h3{margin:10px 0}
+.explain article code{color:#c6360c}
+.explain .whole{grid-column:1/-1;max-width:none;margin:0}
+dialog{border:1.5px solid var(--ink);border-radius:16px;padding:28px;color:var(--ink);background:var(--cream);width:min(90vw,480px);box-shadow:0 4px 0}
+dialog::backdrop{background:#07162799}
+dialog p{font-size:15px;color:#44413b}
+[role=alert],#editor-status{color:#a72706;font-size:14px;background:#ffebe3;padding:10px;margin:10px 0;border-radius:5px}
+@media(max-width:1060px){.intro p{font-size:16px}.intro>div:first-child{gap:14px}.mast,.intro{flex-wrap:wrap}.transport{padding:10px 8px}.transport button{padding:0 8px}.seg button{min-width:44px}.transport .orange{min-width:84px}}
+@media(max-width:850px){.intro>div:first-child{display:block}.intro p{margin-top:2px}.intro{margin:18px 0}.brand small{display:none}.mast{padding:13px 0}.explain{grid-template-columns:1fr;gap:12px}}
+@media(max-width:640px){.mast .quiet,.tag,.tutorial span+span{display:none}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}.mast .right{gap:8px}.mast button,.mast .link{font-size:12px;min-height:34px;padding:0 9px}.intro{align-items:flex-start;gap:14px}.intro .right{flex-wrap:wrap;gap:8px}.intro .right button{padding:0 10px;font-size:13px;min-height:35px}.player{border-radius:11px}.transport{gap:4px;padding:8px 6px}.transport button{min-height:32px;font-size:12px;gap:3px;padding:0 6px}.seg button{min-width:unset;min-height:26px}.cluster,.seg{gap:1px}.seg{padding:3px}.transport .orange{min-width:34px}#play span{font-size:0;gap:0}#letters span{display:none}.transport svg{width:16px;height:16px}.tutorial{font-size:10px}.osd,.tag{font-size:9px}.led{width:6px;height:6px}summary{font-size:17px;gap:8px;min-height:56px}.amount{font-size:10px}.row{gap:8px}.row button{padding:0 10px;font-size:13px}footer{font-size:10px}.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 54px)*16/9))}}
+@media(max-width:375px){body{padding:0 11px}.intro .right button{font-size:12px;padding:0 7px}.intro .right button svg{width:14px}.brand{font-size:17px}.transport button{padding:0 5px}.amount{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* A stable em size gives every one-unit strip three device-independent pixels
+   before scaling the whole line, including on a narrow display. */
+.player:not(.letters) .stage .render{font-size:648px;height:648px;right:auto;bottom:auto;width:max-content;transform-origin:top left;transform:scale(tan(atan2(100cqw,1152px)));will-change:transform;overflow:visible}
+body{max-width:1490px}
+:root{--stage:#0c1526}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,27vw,388px);align-items:start;gap:clamp(22px,3vw,50px);margin-bottom:34px}
+.left{min-width:0}
+.intro{margin-bottom:25px}
+.render{font-family:Orbit}
+.player:not(.letters) .stage .render{width:1152px;overflow:hidden;font-family:Orbit}
+.player.letters .stage .render{display:flex;align-items:center;justify-content:center;white-space:pre;overflow:hidden;font-size:13cqw;line-height:1;font-weight:600;transform:none;font-family:var(--mono);font-feature-settings:normal!important}
+#blank{position:absolute;inset:0;display:grid;place-content:center;font:500 16px/1.2 var(--mono);color:#b7c3d0}
+.timeline,.below,.below span,.pair,.swatches button,.chips{display:flex;align-items:center}
+.timeline{flex:auto;min-width:0;gap:14px;margin-inline:10px}
+input[type=range]{margin:0;width:100%;min-width:45px;accent-color:#ff623a;cursor:pointer}
+.timeline code{flex:none;color:#cbd6e4;font-size:12px}
+.below{gap:24px;color:#66625a;margin-top:18px;font-size:14px}
+.below span{gap:7px;white-space:nowrap}
+.below kbd{background:#fffdf6;border:1px solid #beb9ae;padding:3px 6px;border-radius:4px;font-size:11px}
+aside{display:grid;gap:20px}
+.pair{justify-content:space-between;margin-bottom:12px}
+.pair label,.pair h2{font:650 20px/1.15 var(--body);letter-spacing:-.04em}
+.pair code{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#565752}
+#word{font:600 clamp(28px,2.4vw,36px)/1.15 var(--mono);width:100%;padding:9px 15px;color:#1c1d1a;background:#fffefb;border:1.5px solid #272822;border-radius:10px;caret-color:#f35020}
+#word:focus{outline:2px solid var(--accent);outline-offset:2px}
+#allowed{margin:8px 0 0;color:var(--muted);font-size:14px;letter-spacing:-.015em}
+#allowed code{font-size:12px}
+.controls{border-top:1px solid var(--line);padding-top:17px}
+.forms,.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.forms button{width:100%;background:var(--stage);color:white;font-size:13px;padding:0 0 10px;display:block;overflow:hidden;border:0;border-radius:9px;position:relative}
+.forms button span{display:block;aspect-ratio:2.65/1;position:relative;overflow:hidden;width:100%;container-type:inline-size;pointer-events:none}
+.forms pre{margin:0;font:216px/1 Orbit;position:absolute;left:50%;top:50%;width:384px;height:216px;transform:translate(-50%,-50%) scale(tan(atan2(100cqw,535px)));font-kerning:normal;letter-spacing:0}
+.forms button[aria-pressed=true],.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #f75a2a}
+.forms button[aria-pressed=true]:after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;background:var(--accent);border-radius:50%}
+.forms button:hover{background:#192846}
+.swatches button{background:#fffef9;border:1px solid #cac9c3;justify-content:flex-start;padding:0 13px;gap:10px;font-size:13px}
+.swatches button:hover{border-color:var(--ink)}
+.chips{padding-left:5px}
+.chips i{display:block;width:17px;height:17px;border-radius:50%;border:1.3px solid white;margin-left:-6px;box-shadow:0 0 0 1px #2221}
+@media(max-width:1160px){aside{gap:16px}.timeline{gap:8px;margin-inline:6px}.workspace{gap:21px}.transport button{padding-inline:7px}.transport .orange{min-width:82px}.below{gap:15px}.swatches button{padding:0 10px}}
+@media(max-width:1050px){.below{font-size:13px}.timeline code{display:none}#letters span{display:none}.swatches button{gap:8px}.pair label,.pair h2{font-size:18px}}
+@media(max-width:940px){.workspace{display:block}.below{display:none}aside{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;gap:20px 30px;align-items:start}.controls:nth-child(2){grid-row:1/3;grid-column:2;border:0;padding:0}.forms button span{aspect-ratio:2.1}.timeline code{display:block}#letters span{display:inline}.forms pre{transform:translate(-50%,-50%) scale(tan(atan2(100cqw,456px)))}}
+@media(max-width:705px){.intro{display:block}.intro .right{margin-top:13px}.intro .right button{font-size:13px;min-height:36px;padding-inline:10px}.workspace{margin-bottom:24px}aside{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}.word{grid-row:1}.controls:nth-child(2){grid-row:2;grid-column:1;border-top:1px solid var(--line);padding-top:16px}.forms{grid-template-columns:repeat(4,minmax(0,1fr))}.forms button span{aspect-ratio:1.65}.forms pre{transform:translate(-50%,-50%) scale(tan(atan2(100cqw,359px)))}.forms button[aria-pressed=true]:after{top:6px;right:6px;width:5px;height:5px}#letters span{display:none}.timeline code{font-size:11px}.swatches button{justify-content:center}.transport .orange{min-width:35px}.intro{margin-bottom:16px}#word{font-size:26px}}
+@media(max-width:525px){.timeline code{display:none}.forms{gap:8px}.forms button{font-size:12px}.intro .right{gap:8px}.intro .right button{font-size:12px;gap:6px;padding-inline:8px}.amount{display:none}.player .transport{gap:4px}.transport button{padding-inline:6px}.timeline{margin-inline:3px}}
+@media(max-width:380px){.intro .right button{padding:0 7px}.intro .right svg{width:15px}.forms button{font-size:11px}.intro .right{gap:7px}footer{font-size:9px}}
+
+@font-palette-values --tone1{font-family:Orbit;base-palette:1}
+@font-palette-values --tone2{font-family:Orbit;base-palette:2}
+@font-palette-values --tone3{font-family:Orbit;base-palette:3}</style>
+</head>
+<body>
+<header class="mast">
+ <a class="brand" href="../"><svg aria-hidden="true" viewBox="0 0 40 40" class="symbol">
+<path fill="#fc512a" d="M8 4H32V8H36V12H40V32H36V36H28V32H24V28H16V32H12V36H4V32H0V12H4V8H8Z"/>
+<path class="eyes" fill="#fff5df" d="M8 15H12V11H16V15H20V19H16V23H12V19H8ZM26 11H30V15H26ZM30 17H34V21H30ZM24 19H28V23H24Z"/></svg><span>Glyph Arcade</span><small>TYPE LAB</small></a>
+ <div class="right"><a class="link quiet" href="#how">How it works</a><a class="link plain" href="../facet/">3D lab</a><button id="download" class="solid"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Orbit.ttf</button></div>
+</header>
+<main>
+ <section class="intro">
+  <div><h1>Orbit<span>.ttf</span></h1><p>A word in three dimensions.</p></div>
+  <div class="right"><button id="copy" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8h12v13H8ZM4 16V3h12"/></svg> Copy link</button><button id="save" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5v20h14V7l-5-5Z M14 2v6h5 M9 12h6m-6 4h4"/></svg> Export script-free HTML</button></div>
+ </section>
+ <section class="workspace">
+  <div class="left">
+   <div class="player" id="player">
+    <figure class="stage" id="stage" tabindex="0" role="group" aria-label="Drag to scrub. Space pauses playback. Left and right step through the animation.">
+      <pre class="render" id="display" translate="no" spellcheck="false" aria-label="Text rendered in Orbit.ttf">MAX</pre>
+      <div id="blank" hidden>Type a word to begin</div>
+      <span id="hint" role="status" hidden></span>
+    </figure>
+    <div class="transport">
+     <div class="cluster">
+       <button id="play" class="orange" aria-pressed="true"><span class="on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5v14m8-14v14"/></svg> Pause</span><span class="off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4v16l14-8Z"/></svg> Play</span></button>
+       <button id="reset" title="First pose" aria-label="First pose"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+     </div>
+     <div class="timeline">
+       <input type="range" id="scrub" min="0" max="255" step="1" value="0" aria-label="Animation step"><code id="counter">000 / 255</code>
+     </div>
+     <div class="cluster">
+       <button id="letters" aria-pressed="false" aria-label="Show letters"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> <span>Letters</span></button>
+       <button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+     </div>
+    </div>
+   </div>
+   <div class="below"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg> Drag to scrub</span><span><kbd>Space</kbd> Play / pause</span><span><kbd>←</kbd><kbd>→</kbd> Step</span></div>
+  </div>
+  <aside>
+    <section class="word">
+     <div class="pair"><label for="word">Your word</label><code id="count">3 / 8</code></div>
+     <input id="word" value="MAX" maxlength="8" spellcheck="false" translate="no" autocomplete="off" autocapitalize="characters" aria-describedby="allowed">
+     <p id="allowed">Letters, numbers or <code>. ! ? + - #</code></p>
+    </section>
+    <section class="controls">
+      <div class="pair"><h2>Motion</h2><code id="motion"></code></div>
+      <div class="forms"><button type="button" data-index="0" aria-label="Knot"><span><pre translate="no" aria-hidden="true">MAX</pre></span>Knot</button><button type="button" data-index="1" aria-label="Turntable"><span><pre translate="no" aria-hidden="true">MAX</pre></span>Turntable</button><button type="button" data-index="2" aria-label="Globe"><span><pre translate="no" aria-hidden="true">MAX</pre></span>Globe</button><button type="button" data-index="3" aria-label="Helix"><span><pre translate="no" aria-hidden="true">MAX</pre></span>Helix</button></div>
+    </section>
+    <section class="controls">
+      <div class="pair"><h2>Palette</h2><code id="tone"></code></div>
+      <div class="swatches"><button type="button" data-palette="0"><span class="chips"><i style="background:#39ddd6"></i><i style="background:#7457d9"></i><i style="background:#ff5a2e"></i></span>Lagoon</button><button type="button" data-palette="1"><span class="chips"><i style="background:#ffc248"></i><i style="background:#f53434"></i><i style="background:#8c205a"></i></span>Ember</button><button type="button" data-palette="2"><span class="chips"><i style="background:#f6e1bf"></i><i style="background:#84aaf9"></i><i style="background:#34717c"></i></span>Pearl</button><button type="button" data-palette="3"><span class="chips"><i style="background:#fc7dcc"></i><i style="background:#5559ff"></i><i style="background:#89ce41"></i></span>Orchid</button></div>
+    </section>
+  </aside>
+ </section>
+ <noscript><p>The sculpture above is the word MAX in Orbit.ttf. Open <a href="proof.html">the script-free player</a> to edit the word and play the animation.</p></noscript>
+ <details id="how">
+   <summary>How can a word do that? <span class="amount">INSIDE ORBIT</span></summary>
+   <div class="inside explain">
+     <article><h3>01 &nbsp; Type</h3><p>Every letter starts as dots on a 5 × 7 grid. The typeface makes three layers of each dot. For example, <b>MAX</b> gives you 147 points. Toggle <b>Letters</b> to inspect the exact input.</p></article>
+     <article><h3>02 &nbsp; Position</h3><p>Each point sits between two invisible glyphs. One describes its column. The other describes the row and depth. The font adds both offsets, using the same kind of positioning rules that normally adjust letter spacing.</p></article>
+     <article><h3>03 &nbsp; Move</h3><p>The clock changes which rules are active. The font stores the motion of the separate parts. It combines them for your word as you type. Its round outlines and four palettes color the result.</p></article>
+     <p class="whole">The camera uses orthographic projection. Its motion paths are predefined, and overlaid points can draw out of depth order. To edit individual triangles and the camera, open the Facet lab.</p>
+   </div>
+ </details>
+ <details>
+    <summary>Take your word with you <span class="amount">EXPORT</span></summary>
+    <div class="inside">
+      <p><b>Export script-free HTML</b> saves the current word, motion, palette and font in one file. Open it offline with JavaScript disabled. The CSS clock moves through 256 positions on the font’s <code>PLAY</code> axis.</p>
+      <p>Use the <b>Orbit.ttf</b> button for the raw typeface. Applications need color glyphs, contextual shaping, kerning and support for custom variable axes to show the full effect. Desktop Chrome and Edge are the best-tested viewers.</p>
+    </div>
+ </details>
+</main>
+<footer><a href="proof.html">Open the script-free proof ↗</a><span>MAX BRIDGLAND</span></footer>
+<div class="toast" role="status" hidden></div>
+<script type="module">// No script is required to animate or edit this text.
+const paletteRules=[1,2,3].map(n=>`@font-palette-values --tone${n}{font-family:Orbit;base-palette:${n}}`).join('\n')
+const motionNames=['Knot','Turntable','Globe','Helix']
+const toneNames=['Lagoon','Ember','Pearl','Orchid']
+const axisFeature=i=>'\"rlig\" 1,\"kern\" 1,\"ss01\" '+Number(i===1)+',\"ss02\" '+Number(i===2)+',\"ss12\" '+Number(i===3)
+function wordProof(word,url,mode=0,tone=0){
+ if(!/^[a-zA-Z0-9.!?+#-]{1,8}$/.test(word))throw Error('Use 1–8 letters, digits or .!?+-#')
+ const options=(name,labels,pick)=>labels.map((label,i)=>`<label><input type="radio" name="${name}" id="${name}${i}" ${i===pick?'checked':''}>${label}</label>`).join('')
+ return `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'none'">
+<title>Orbit.ttf · Type a sculpture</title>
+<style>
+@font-face{font-family:Orbit;src:url("${url}") format("truetype");font-display:block}
+${paletteRules}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:3vh 5vw;max-width:1160px;font:16px/1.45 system-ui;color:#18181a;background:#f7f5ee}
+header,div,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1.5px solid;justify-content:space-between}
+h1{margin:6px 0 12px;font-size:clamp(42px,5.1vw,74px);letter-spacing:-.075em;line-height:1}
+h1 span{color:#f05021}
+code{font:600 13px/1.3 Consolas,monospace}
+main{margin:24px 0}
+figure{container-type:inline-size;position:relative;overflow:hidden;aspect-ratio:16/9;margin:0;background:#0c1526;border-radius:16px}
+pre{position:absolute;left:0;top:0;color:#c8eedb;margin:0;overflow:hidden;white-space:pre;font:648px/1 Orbit;font-kerning:normal;letter-spacing:0;width:1152px;height:648px;transform-origin:0 0;transform:scale(tan(atan2(100cqw,1152px)));animation:turn 10.666667s steps(256,end) .25s infinite both;will-change:transform;pointer-events:none;caret-color:transparent}
+@keyframes turn{from{font-variation-settings:"PLAY" 0}to{font-variation-settings:"PLAY" 256}}
+${motionNames.map((_,i)=>'main:has(#m'+i+':checked) pre{font-feature-settings:'+axisFeature(i)+'}').join('\n')}
+${toneNames.map((_,i)=>'main:has(#t'+i+':checked) pre{font-palette:'+(i?'--tone'+i:'normal')+'}').join('\n')}
+main:has(#pause:checked) pre{animation-play-state:paused}
+main:has(#first:checked) pre{animation:none;font-variation-settings:"PLAY" 0}
+main:has(#edit:checked) pre{animation-play-state:paused;width:100%;height:100%;font:600 13cqw/1 Consolas,monospace;letter-spacing:0;display:flex;align-items:center;justify-content:center;transform:none;user-select:text;pointer-events:auto;cursor:text;caret-color:#ff6838}
+label{display:flex;gap:5px;align-items:center;cursor:pointer;font-size:15px;font-weight:560;min-height:36px}
+section{padding:13px 0;border-bottom:1px solid #cfcdc6}
+section code{margin-left:auto}
+div{margin-top:7px}
+input{width:17px;height:17px;accent-color:#ef501e;margin:0}
+p{max-width:82ch}
+@media(max-width:650px){header code,section code{display:none}body{font-size:15px}div,section{gap:3px 12px}label{font-size:14px}figure{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){main pre{animation-play-state:paused}main:has(#pause:checked) pre{animation-play-state:running}}
+</style>
+<header><h1>Orbit<span>.ttf</span></h1><code>GLYPH ARCADE / NO JAVASCRIPT</code></header>
+<main>
+<figure><pre id="word" spellcheck="false" contenteditable="plaintext-only" translate="no" autocapitalize="off" aria-label="Your word">${word}</pre></figure>
+<section><label><input type="checkbox" id="pause">Play / pause</label><label><input type="checkbox" id="first">First pose</label><label><input type="checkbox" id="edit">Edit text</label><code>ONE WORD / ONE FONT</code></section>
+<div>${options('m',motionNames,mode)}</div>
+<div>${options('t',toneNames,tone)}</div>
+</main>
+<p>Check <b>Edit text</b>, select the word and replace it with one to eight letters or digits. Uncheck it to watch the new sculpture. Use <b>First pose</b> to read the letters at rest.</p>
+<p>All the page sends is a word and a clock. The font builds a cloud of points from the letters and moves them with pairs of glyphs. Choose a motion to change the rules.</p>
+</html>`
+}
+// The host moves one number through the font’s clock and edits plain text.
+// This player has no letter grids, coordinates, particle renderer or model.
+const q=s=>document.querySelector(s),id=s=>q('#'+s)
+const forms=[...document.querySelectorAll('.forms button')]
+const swatches=[...document.querySelectorAll('.swatches button')]
+const modeNames=motionNames
+const screen=id('display'),player=id('player'),stage=id('stage'),word=id('word')
+const face=id('face').textContent.split('url("')[1].split('"')[0]
+const web=!face.startsWith('data:')
+const query=new URLSearchParams(location.hash.slice(1))
+const pick=x=>['0','1','2','3'].includes(x)?Number(x):0
+const normal=s=>s.replace(/[^a-zA-Z0-9.!?+#-]/g,'').slice(0,8)
+let mode=pick(query.get('motion')),tone=pick(query.get('tone'))
+let text=normal(query.get('word')||'')||'MAX'
+let pos=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,letters=false,clock=performance.now(),start=0
+let toast,loading=null,drag
+function message(t){
+ const e=document.fullscreenElement?id('hint'):q('.toast')
+ e.textContent=t;e.hidden=false
+ clearTimeout(toast);toast=setTimeout(()=>{e.hidden=true},2200)
+}
+function time(i){
+ return ',"ss03" 1'+Array.from({length:8},(_,k)=>',\"ss'+String(k+4).padStart(2,'0')+'\" '+(i>>k&1)).join('')
+}
+function frame(i){
+ pos=(i+256)&255
+ screen.style.fontFeatureSettings=axisFeature(mode)+time(pos)
+ id('scrub').value=pos
+ id('counter').textContent=String(pos).padStart(3,'0')+' / 255'
+}
+function resetClock(){start=pos;clock=performance.now()}
+function run(on){
+ playing=on
+ id('play').setAttribute('aria-pressed',on)
+ id('play').setAttribute('aria-label',on?'Pause':'Play')
+ resetClock()
+}
+function type(on){
+ letters=on;player.classList.toggle('letters',on)
+ id('letters').setAttribute('aria-pressed',on)
+ id('letters').setAttribute('aria-label',on?'Show sculpture':'Show letters')
+ resetClock()
+}
+function loop(now){
+ if(playing&&!letters&&text&&!document.hidden){
+    const v=(start+Math.floor(Math.max(0,now-clock)*.024))&255
+    if(v!==pos)frame(v)
+ }
+ requestAnimationFrame(loop)
+}
+function update(){
+ screen.textContent=text
+ id('count').textContent=text.length+' / 8'
+ id('motion').textContent=modeNames[mode]
+ id('tone').textContent=toneNames[tone]
+ id('blank').hidden=!!text
+ id('save').disabled=id('copy').disabled=!text
+ const palette=tone?'--tone'+tone:'normal'
+ screen.style.fontPalette=palette
+ forms.forEach((button,i)=>{
+    button.setAttribute('aria-pressed',mode===i)
+    const thumb=button.querySelector('pre')
+    thumb.style.fontFeatureSettings=axisFeature(i)+time([107,24,115,103][i])
+    thumb.textContent=text||'MAX'
+    thumb.style.fontPalette=palette
+ })
+ swatches.forEach((button,i)=>button.setAttribute('aria-pressed',i===tone))
+ frame(pos)
+}
+forms.forEach((b,i)=>b.onclick=()=>{
+ mode=i
+ type(false)
+ frame([107,24,115,103][i])
+ update();resetClock()
+})
+swatches.forEach((b,i)=>b.onclick=()=>{tone=i;update()})
+word.onfocus=()=>word.select()
+word.oninput=()=>{
+ const z=normal(word.value)
+ if(word.value!==z){word.value=z;message('Use letters, numbers or .!?+-#')}
+ text=z
+ type(false);frame(0);update();resetClock()
+}
+word.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();stage.focus();run(true)}}
+id('letters').onclick=()=>type(!letters)
+id('play').onclick=()=>{if(letters){type(false);run(true)}else run(!playing)}
+function seek(i){type(false);run(false);frame(i)}
+id('reset').onclick=()=>seek(0)
+id('scrub').oninput=e=>seek(Number(e.target.value))
+id('full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen()
+  else await player.requestFullscreen()
+ }catch{message('Full screen is unavailable here')}
+}
+stage.onkeydown=e=>{
+ if(e.key===' '){e.preventDefault();id('play').click()}
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();seek(pos+(e.shiftKey?8:1)*(e.key==='ArrowRight'?1:-1))
+ }else if(e.key==='Home'){e.preventDefault();seek(0)}
+}
+stage.onpointerdown=e=>{
+ if(e.button!==0||letters)return
+ stage.focus({preventScroll:true})
+ stage.setPointerCapture(e.pointerId)
+ drag={x:e.clientX,t:pos}
+ stage.classList.add('dragging');run(false)
+}
+stage.onpointermove=e=>{
+ if(!drag)return
+ frame(drag.t+Math.round((e.clientX-drag.x)*256/stage.clientWidth))
+}
+stage.onlostpointercapture=stage.onpointercancel=()=>{drag=null;stage.classList.remove('dragging')}
+function download(href,name){
+ const a=document.createElement('a');a.href=href;a.download=name
+ document.body.append(a);a.click();a.remove()
+}
+function label(){
+ const params=new URLSearchParams({word:text,motion:mode,tone})
+ return location.href.split('#')[0]+'#'+params.toString()
+}
+id('copy').onclick=async()=>{
+ const data=web?label():text
+ try{await navigator.clipboard.writeText(data);message(web?'Word link copied':'Word copied')}
+ catch{window.prompt(web?'Copy this link':'Copy your word',data)}
+}
+id('download').onclick=()=>download(face,'Orbit.ttf')
+async function embedded(){
+ if(!web)return face
+ if(loading)return loading
+ const res=await fetch(face)
+ if(!res.ok)throw Error('Download unavailable')
+ const url=await new Promise(async(resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>resolve(reader.result)
+    reader.onerror=()=>reject(new Error('Cannot read the font'))
+    try{reader.readAsDataURL(new Blob([await res.arrayBuffer()],{type:'font/ttf'}))}catch(e){reject(e)}
+ })
+ loading=url
+ return url
+}
+id('save').onclick=async()=>{
+ if(!text)return
+ const chosen=[text,mode,tone]
+ id('save').disabled=true
+ try{
+    const html=wordProof(chosen[0],await embedded(),chosen[1],chosen[2])
+    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
+    download(url,'Orbit-'+chosen[0].replace(/[^a-z0-9]/ig,'_')+'.html')
+    setTimeout(()=>URL.revokeObjectURL(url),15000)
+    message('Exported a script-free page')
+ }catch(e){message(e.message)}
+ finally{id('save').disabled=!text}
+}
+word.value=text;update();run(playing)
+document.onvisibilitychange=resetClock
+document.fonts.ready.then(()=>{
+ if(!document.fonts.check('216px Orbit'))message('This browser could not load Orbit.ttf.')
+ resetClock();requestAnimationFrame(loop)
+})</script>
+<!-- GLYPH ARCADE    /    Max Bridgland
+
+Original games, procedural scenes, compiler and player built for Glyph Arcade. Inspired by Taylor’s smart font demonstrations at https://taylor.fyi/smartfonts/. The optional debugger uses HarfBuzz and harfbuzzjs. Game artwork and the interface include lettering from Space Grotesk and IBM Plex Mono. Their licenses follow.
+
+—————————————————————————————————————————————
+
+notices
+
+HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
+For parts of HarfBuzz that are licensed under different licenses see individual
+files names COPYING in subdirectories where applicable.
+
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+
+For full copyright notices consult the individual files in the package.
+
+
+Permission is hereby granted, without written agreement and without
+license or royalty fees, to use, copy, modify, and distribute this
+software and its documentation for any purpose, provided that the
+above copyright notice and the following two paragraphs appear in
+all copies of this software.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
+
+—————————————————————————————————————————————
+
+harfbuzzjs
+
+Copyright (c) 2019-2026 The harfbuzzjs project authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+space-grotesk
+
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+ibm-plex-mono
+
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</body></html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://glyphs.maxbridgland.com/sitemap.xml

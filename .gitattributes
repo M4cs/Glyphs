@@ -1,0 +1,15 @@
+# Byte-stable assets and reproducible archive sources on Windows and Unix.
+* -text
+*.woff2 binary
+*.ttf binary
+*.bin binary
+*.m4a binary
+*.mp4 binary
+*.npz binary
+*.npy binary
+*.u8 binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.gz.* binary
