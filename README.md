@@ -48,9 +48,14 @@ Both model editions have 16 reverse steps, a fixed learned vocabulary of 1,982 s
 
 ## Deployment
 
-The dedicated Railway project is **Glyphs** in the personal workspace. Its **glyphs** Website follows `M4cs/Glyphs` on `main`. The production root directory is `/site`, the builder is Railpack, and the configured health path is `/`. Only the content of `site/` belongs on the public origin. Leave fallback routing disabled so nested experiments retain their own directory indexes and missing pages use `404.html`.
+The dedicated Railway project is **Glyphs** in the personal workspace. Its **glyphs** Website follows `M4cs/Glyphs` on `main`. Railway builds the root `Dockerfile` and runs Caddy on `PORT` with `/` as the health check. The Docker build context includes the Caddy configuration and the checked website only. The public document root is `/srv`, populated only from `site/`. Directory redirects preserve relative font paths, and native byte ranges let players seek through the MP4s. Railway handles HTTPS. This mode uses a running container.
 
-To update the preview, verify the candidate first, then commit the reviewed `site/` changes to `main`. The nested model checkout, standalone outputs, archives, reports and transient build directories stay local. The deployment works directly from the tracked static tree.
+To update the preview, verify the candidate first, then commit the reviewed `site/` changes to `main`. The nested model checkout, standalone outputs, archives, reports and transient build directories stay local. For a container-level check before pushing, run the following from this repository with Docker.
+
+```sh
+docker build -t glyphs-preview .
+docker run --rm -e PORT=8080 -p 127.0.0.1:8080:8080 glyphs-preview
+```
 
 The intended domain in canonical tags is `glyphs.maxbridgland.com`. DNS and custom domain linking are managed separately. The preview URL works on its own.
 

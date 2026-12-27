@@ -1,0 +1,43 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	@immutable path /arcade/games/* /arcade/assets/* /cards/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	@mutable not path /arcade/games/* /arcade/assets/* /cards/* *.mp4 *.m4a
+	header @mutable Cache-Control "public, max-age=0, must-revalidate"
+
+	# Keep range reads on the origin. Some edge caches return the entire movie.
+	@media path *.mp4 *.m4a
+	header @media Cache-Control "private, no-store, no-transform"
+
+	@webfont path *.woff2
+	header @webfont Content-Type font/woff2
+	@truetype path *.ttf
+	header @truetype Content-Type font/ttf
+	@shards path *.ttf.gz.1 *.ttf.gz.2 *.ttf.gz.3
+	header @shards Content-Type application/octet-stream
+
+	error /404.html 404
+	file_server {
+		hide _headers
+	}
+	handle_errors 404 {
+		header Content-Type "text/html; charset=utf-8"
+		rewrite * /404.html
+		file_server
+	}
+}

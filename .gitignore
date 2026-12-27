@@ -3,6 +3,9 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/.dockerignore
+!/Dockerfile
+!/Caddyfile
 !/site/
 !/source/
 !/Glyph-Arcade/

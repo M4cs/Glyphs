@@ -1,0 +1,6 @@
+**
+!Caddyfile
+!site/
+!site/**
+site/_headers
+site/**/.*
