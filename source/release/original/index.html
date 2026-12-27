@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="description" content="Play the games, inspect the text and build your own. Max Bridgland’s collection of interactive OpenType experiments.">
+<meta name="author" content="Max Bridgland">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Glyph Arcade · Games inside fonts by Max Bridgland</title>
+<link rel="canonical" href="https://glyphs.maxbridgland.com/"><meta property="og:url" content="https://glyphs.maxbridgland.com/">
+<meta property="og:title" content="Glyph Arcade · Games inside fonts">
+<meta property="og:description" content="Fly a ship, edit a 3D mesh or build your own game with a line of text.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://glyphs.maxbridgland.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="flight/Slipstream.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGNvbG9yPSIjZmM1MTJhIiB2aWV3Qm94PSIwIDAgNDAgNDAiIGNsYXNzPSJzeW1ib2wiPgo8cGF0aCBmaWxsPSJjdXJyZW50Q29sb3IiIGQ9Ik04IDRIMzJWOEgzNlYxMkg0MFYzMkgzNlYzNkgyOFYzMkgyNFYyOEgxNlYzMkgxMlYzNkg0VjMySDBWMTJINFY4SDhaIi8+CjxwYXRoIGNsYXNzPSJleWVzIiBmaWxsPSIjZmZmNWRmIiBkPSJNOCAxNUgxMlYxMUgxNlYxNUgyMFYxOUgxNlYyM0gxMlYxOUg4Wk0yNiAxMUgzMFYxNUgyNlpNMzAgMTdIMzRWMjFIMzBaTTI0IDE5SDI4VjIzSDI0WiIvPjwvc3ZnPg==">
+<style>@font-face{font-family:Grotesk;src:url("type/grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Plex;src:url("type/mono.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--paper:#f7f5ee;--ink:#1d1d1b;--muted:#626059;--line:#cecdc4;--cream:#fffef9;--accent:#ff5829;--stage:#101b2d;--secondary:#aab9cb;--green:#82f9cf;--mono:Plex,Consolas,monospace;--body:Grotesk,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0 auto;padding:0 clamp(16px,3.4vw,64px);max-width:1552px;font:500 16px/1.42 var(--body)}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;min-width:0}
+button,.link{cursor:pointer;line-height:1;font-weight:650;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;border-radius:8px;min-height:40px;padding:0 14px;transition:background .12s,color .12s,box-shadow .12s,transform .12s;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled),.link:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.link:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #eb552c;outline-offset:3px}
+svg{display:block;flex-shrink:0;width:18px;height:18px}
+.solid,.plain{border:1.4px solid var(--ink)}
+.solid{background:var(--ink);color:white}
+.solid:hover{background:#3a3936}
+.plain{background:var(--cream)}
+.plain:hover:not(:disabled){box-shadow:0 2px var(--ink);transform:translateY(-1px)}
+.quiet:hover{background:#e9e7df}
+.orange{background:var(--accent);color:#180f0c}
+.orange:hover{background:#ff7749}
+.mast,.right,.intro,.intro>div,.brand,.row,footer,.cluster,.seg{display:flex;align-items:center}
+.mast,.intro,footer{justify-content:space-between;gap:12px}
+.mast{padding:18px 0;border-bottom:1.5px solid}
+.brand{font-size:22px;font-weight:700;line-height:1;letter-spacing:-.065em;gap:10px}
+.brand svg{width:36px;height:36px}
+.brand small{border-left:1px solid var(--line);padding:3px 0 3px 17px;margin-left:9px;font:500 12px/1.4 var(--mono);letter-spacing:.07em;color:var(--muted)}
+.right,.row{gap:10px}
+.intro{margin:24px 0}
+.intro>div:first-child{gap:24px;align-items:baseline}
+.intro p{margin:0;font-size:18px;letter-spacing:-.035em;color:var(--muted)}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.05}
+h1{font-size:clamp(50px,4.5vw,72px);letter-spacing:-.075em}
+h1 span{color:#ef4819}
+h2{font-size:30px;letter-spacing:-.05em}
+h3{font-size:21px;letter-spacing:-.035em}
+code,kbd,.amount,footer{font:500 12px/1.3 var(--mono);letter-spacing:.035em}
+footer{margin:34px 0 26px;font-size:11px;color:var(--muted)}
+.player{overflow:hidden;background:var(--stage);border-radius:15px;border:1px solid #131b28;color:white}
+.stage,.thumb{margin:0;aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;background:var(--stage)}
+.stage{touch-action:none;user-select:none;cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.render{position:absolute;inset:0;font:56.25cqw/1 Facet;font-kerning:normal;letter-spacing:0;white-space:pre;font-feature-settings:"rlig" 1,"kern" 1;margin:0;overflow:hidden;direction:ltr;text-transform:none;pointer-events:none}
+.render[data-mode="1"]{font-feature-settings:"rlig" 1,"kern" 1,"ss01" 1}
+.render[data-mode="2"]{font-feature-settings:"rlig" 1,"kern" 1,"ss02" 1}
+.letters .stage{cursor:text;touch-action:auto;user-select:text}
+.letters .stage .render{font:clamp(14px,1.9cqw,23px)/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;padding:4%;pointer-events:auto;color:var(--green)}
+.letters .stage :is(.osd,.tag,.tutorial){display:none}
+.osd,.tag,.tutorial{position:absolute;display:flex;align-items:center;gap:8px;color:var(--secondary);font:500 clamp(9px,1.4cqw,12px)/1.4 var(--mono);letter-spacing:.075em;user-select:none;pointer-events:none}
+.osd{top:4.6%;left:3%;color:white}
+.led{display:inline-block;height:8px;width:8px;background:var(--green);border-radius:50%}
+.tag{top:4.6%;right:3%}
+.tutorial{left:3%;bottom:4.6%;letter-spacing:0;gap:0}
+.tutorial span{display:inline-flex;gap:7px;align-items:center}
+.tutorial span+span:before{content:"·";margin:0 6px 0 12px}
+.tutorial svg{width:15px;height:15px}
+.transport{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#19283e;border-top:1px solid #344156}
+.cluster,.seg{gap:3px}
+.transport button{min-height:36px;font-size:14px;color:#e6effb;padding:0 11px}
+.transport button:hover:not(.orange,[aria-pressed=true]){background:#35445b}
+.transport .orange{color:#1f140e;min-width:96px}
+.seg{background:#0d1726;padding:4px;border-radius:9px}
+.seg button{font-size:13px;min-height:31px;min-width:62px;border-radius:6px}
+.seg button[aria-pressed=true],#letters[aria-pressed=true]{color:var(--ink);background:#f7f5ee}
+#play span{display:inline-flex;align-items:center;gap:6px}
+#play[aria-pressed=true] .off,#play[aria-pressed=false] .on{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;width:100vw;background:#07111c;border:0;border-radius:0}
+.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 70px)*16/9))}
+.player:fullscreen>.transport{width:min(100%,1200px);border-radius:0 0 12px 12px}
+.toast,#hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 18px;border-radius:10px;z-index:10;max-width:90vw;width:max-content;font-size:14px;box-shadow:0 2px 14px #0002}
+#hint{position:absolute}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:18px;min-height:66px;font-size:20px;font-weight:650;letter-spacing:-.04em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-weight:500;font-size:24px}
+details[open] summary:after{content:"−"}
+summary:hover:after{color:#f24d1c}
+.amount{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:.05em}
+.inside{padding:6px 0 24px}
+.inside p{color:#504f49;margin:0 0 14px;font-size:15px;max-width:85ch}
+.inside b{color:var(--ink)}
+.row{flex-wrap:wrap}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 32px}
+.explain h3{margin:10px 0}
+.explain article code{color:#c6360c}
+.explain .whole{grid-column:1/-1;max-width:none;margin:0}
+dialog{border:1.5px solid var(--ink);border-radius:16px;padding:28px;color:var(--ink);background:var(--cream);width:min(90vw,480px);box-shadow:0 4px 0}
+dialog::backdrop{background:#07162799}
+dialog p{font-size:15px;color:#44413b}
+[role=alert],#editor-status{color:#a72706;font-size:14px;background:#ffebe3;padding:10px;margin:10px 0;border-radius:5px}
+@media(max-width:1060px){.intro p{font-size:16px}.intro>div:first-child{gap:14px}.mast,.intro{flex-wrap:wrap}.transport{padding:10px 8px}.transport button{padding:0 8px}.seg button{min-width:44px}.transport .orange{min-width:84px}}
+@media(max-width:850px){.intro>div:first-child{display:block}.intro p{margin-top:2px}.intro{margin:18px 0}.brand small{display:none}.mast{padding:13px 0}.explain{grid-template-columns:1fr;gap:12px}}
+@media(max-width:640px){.mast .quiet,.tag,.tutorial span+span{display:none}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}.mast .right{gap:8px}.mast button,.mast .link{font-size:12px;min-height:34px;padding:0 9px}.intro{align-items:flex-start;gap:14px}.intro .right{flex-wrap:wrap;gap:8px}.intro .right button{padding:0 10px;font-size:13px;min-height:35px}.player{border-radius:11px}.transport{gap:4px;padding:8px 6px}.transport button{min-height:32px;font-size:12px;gap:3px;padding:0 6px}.seg button{min-width:unset;min-height:26px}.cluster,.seg{gap:1px}.seg{padding:3px}.transport .orange{min-width:34px}#play span{font-size:0;gap:0}#letters span{display:none}.transport svg{width:16px;height:16px}.tutorial{font-size:10px}.osd,.tag{font-size:9px}.led{width:6px;height:6px}summary{font-size:17px;gap:8px;min-height:56px}.amount{font-size:10px}.row{gap:8px}.row button{padding:0 10px;font-size:13px}footer{font-size:10px}.player:fullscreen>.stage{width:min(100vw,calc((100dvh - 54px)*16/9))}}
+@media(max-width:375px){body{padding:0 11px}.intro .right button{font-size:12px;padding:0 7px}.intro .right button svg{width:14px}.brand{font-size:17px}.transport button{padding:0 5px}.amount{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* A stable em size gives every one-unit strip three device-independent pixels
+   before scaling the whole line, including on a narrow display. */
+.player:not(.letters) .stage .render{font-size:648px;height:648px;right:auto;bottom:auto;width:max-content;transform-origin:top left;transform:scale(tan(atan2(100cqw,1152px)));will-change:transform;overflow:visible}
+
+@font-face{font-family:Air;src:url("flight/Slipstream.ttf") format("truetype");font-display:block}
+body{max-width:1536px;padding:0 clamp(20px,5.4vw,96px)}
+html{scroll-padding-top:14px}
+.mast{padding:21px 0;border-bottom:1px solid var(--ink)}
+.brand{font-size:24px}
+.mast nav,.pills,.bar,.bar label,.bar label span,.actions,.eyebrow,.titleline,.build,.links,.links a,.caption,.caption div{display:flex;align-items:center}
+.mast nav{gap:clamp(18px,2.8vw,46px);font-size:16px;font-weight:600;letter-spacing:-.03em}
+.mast nav a:hover,.eyebrow a:hover,footer a:hover,.links a:hover{color:#d83c11}
+.mast .link{min-height:41px}
+.intro{display:grid;grid-template-columns:.79fr 1.35fr;gap:clamp(32px,4.4vw,78px);align-items:center;margin:clamp(40px,4.9vw,80px) 0 clamp(46px,5vw,76px)}
+.intro article{padding-bottom:4px}
+.intro .sample{display:block;min-width:0;overflow:hidden;border-radius:15px;background:#0d1c30;border:2px solid #111c2e;box-shadow:0 5px #111c2e;color:#fff}
+.eyebrow{gap:7px;font:500 clamp(11px,1vw,13px)/1.5 var(--mono);letter-spacing:-.03em}
+.eyebrow span{width:10px;height:10px;background:#fc5022;display:inline-block;margin-right:4px}
+.eyebrow a{margin-left:-1px;border-bottom:1px solid #959289}
+h1{font-size:clamp(66px,7.25vw,117px);line-height:.93;letter-spacing:-.084em;margin:clamp(16px,1.6vw,26px) 0 0}
+em{font-style:normal;color:#f44f21}
+.intro p{font-size:clamp(17px,1.39vw,21px);max-width:38ch;color:#484741;line-height:1.44;letter-spacing:-.029em;margin:24px 0 28px}
+.actions{gap:10px;flex-wrap:wrap}
+.actions .link{min-height:48px;font-size:16px;padding:0 18px;border-radius:8px}
+.actions .orange{color:#211a17;border:1px solid #f45220}
+.actions svg,.links svg{width:17px;height:17px}
+.sample figure{aspect-ratio:16/9;container-type:inline-size;margin:0;overflow:hidden;position:relative}
+.sample .render{font:648px/1 Air;position:absolute;top:0;left:0;right:auto;bottom:auto;width:1152px;height:648px;overflow:hidden;transform-origin:top left;transform:scale(tan(atan2(100cqw,1152px)));will-change:transform;letter-spacing:0;white-space:pre;animation:jet 24s steps(384,end) infinite;font-feature-settings:"rlig" 1,"kern" 1;font-kerning:normal;font-variation-settings:"PLAY" 0;color:#fff}
+@keyframes jet{from{font-variation-settings:"PLAY" 0}to{font-variation-settings:"PLAY" 384}}
+@keyframes fly{from{--tick:0}to{--tick:384}}
+@supports (font-feature-settings:"ss04" calc(mod(round(down, 3 / 2, 1), 2))){.sample .render{animation-name:fly;font-variation-settings:normal}}
+.bar{padding:9px 14px 6px 10px;gap:10px;background:#111c2e}
+.bar code{font:500 13px var(--mono);letter-spacing:0}
+.bar label{cursor:pointer;position:relative;justify-content:center;min-height:36px}
+.pause{width:36px;background:#2c3a4f;border-radius:50%}
+.pulse{width:7px;height:7px;border-radius:100%;background:#70f1cc}
+.bar label input,.pills input{position:absolute;inset:0;opacity:0;cursor:pointer;appearance:none;width:100%;height:100%}
+.bar .toggle{margin-left:auto;font-size:14px;border:1px solid #6c7d93;border-radius:7px;padding:0 12px;min-width:140px}
+.bar .toggle:hover,.pause:hover{background:#33445c}
+.bar label span{gap:7px}
+.bar label:has(:focus-visible),.pills label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.bar label:has(:checked) .show,.bar label:not(:has(:checked)) .hide{display:none}
+.sample:has(#pause:checked) .render,.sample:has(#reveal:checked) .render{animation-play-state:paused}
+.sample:has(:checked) .pulse{background:#889db3}
+.sample:has(#reveal:checked) .render{font:clamp(14px,2.4cqw,23px)/1.38 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;user-select:text;overflow:auto;width:100%;height:100%;transform:none;background:#081328;color:#8bf8d8;padding:4%}
+.titleline,.build,.caption{justify-content:space-between;gap:14px}
+#collection{border-top:1px solid var(--ink);padding:28px 0 48px}
+h2{font-size:clamp(34px,3.4vw,51px);letter-spacing:-.067em;line-height:1.1}
+h2 sup{font:500 15px var(--mono);color:#ca390e;letter-spacing:-.06em;margin-left:7px;top:-.35em;position:relative}
+.pills{gap:8px}
+.pills label{font-size:14px;font-weight:650;letter-spacing:-.02em;position:relative;display:block;border:1px solid #c4c2b8;border-radius:30px;padding:8px 18px;cursor:pointer}
+.pills label:hover{border-color:var(--ink)}
+.pills label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--cream)}
+#collection:has(#games:checked) .entry:not(.game),#collection:has(#labs:checked) .entry:not(.lab),#collection:has(#films:checked) .entry:not(.film){display:none}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px;margin:26px 0}
+.entry{min-width:0;display:block}
+.entry:focus-visible{outline:3px solid var(--accent);outline-offset:5px;border-radius:14px}
+.preview{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#142032;border-radius:12px;transition:box-shadow .18s,transform .18s}
+.caption{margin:15px 2px 0}
+.caption div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.caption b{font-size:clamp(20px,1.65vw,26px);line-height:1.2;letter-spacing:-.05em}
+.caption small{font-size:15px;line-height:1.4;letter-spacing:-.025em;color:#656259}
+.caption>span{display:grid;place-content:center;width:35px;height:35px;border:1px solid #c7c6bf;border-radius:50%;transition:background .2s,border-color .2s}
+.entry:hover .preview{box-shadow:0 4px var(--ink);transform:translateY(-3px)}
+.entry:hover .caption>span{background:var(--accent);border-color:var(--accent)}
+.preview.contain{object-fit:contain}
+.explain{border-top:1px solid;padding:52px 0;grid-template-columns:1fr 1.52fr;gap:34px}
+.explain h2{margin:16px 0 0}
+.explain p{font-size:clamp(17px,1.4vw,21px);line-height:1.55;margin:0 0 15px;letter-spacing:-.025em;color:#484841;max-width:72ch}
+.links{gap:10px 22px;flex-wrap:wrap;margin-top:22px}
+.links a{gap:4px;font-size:15px;font-weight:650;border-bottom:1px solid;padding-bottom:4px;letter-spacing:-.025em}
+.build{margin-bottom:28px;background:#ffcc77;padding:40px;border-radius:14px}
+.build p{color:#42381e;margin:8px 0 0;font-size:17px;letter-spacing:-.025em}
+footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
+@media(max-width:1180px){.intro{grid-template-columns:.8fr 1.25fr;gap:30px}.actions .link{font-size:14px;min-height:44px;padding:0 13px}.intro p{margin:19px 0 23px}.caption{margin-top:11px}.caption small{font-size:14px}.build{padding:28px}.build p{max-width:42ch}}
+@media(max-width:1000px){.intro{gap:24px;grid-template-columns:.85fr 1.15fr}.intro h1{font-size:7.5vw}.intro p{display:block;font-size:16px}.actions{gap:8px}.actions .link{padding:0 10px;font-size:13px;gap:6px}.intro .sample{border-radius:12px}.bar .toggle{padding:0 8px;font-size:13px;min-width:125px}.gallery{gap:28px 16px}.mast nav{font-size:15px}.mast .brand{font-size:22px}.build{flex-wrap:wrap}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.pills label{padding:7px 14px}}
+@media(max-width:800px){.intro{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin:32px 0 42px}.intro h1{font-size:clamp(56px,9vw,76px);margin-top:13px;letter-spacing:-.075em}.intro h1 br{display:none}.intro h1 br:after{content:" "}.intro p{font-size:18px;max-width:55ch;margin:15px 0 18px}.actions .link{font-size:15px;padding:0 13px}.mast nav{display:none}.titleline{align-items:flex-start;flex-wrap:wrap}.explain{padding:36px 0;grid-template-columns:1fr;gap:18px}.explain h2{margin-top:10px}#collection{padding:24px 0}.gallery{margin:20px 0}.eyebrow{font-size:12px}}
+@media(max-width:550px){body{padding:0 16px}.mast{padding:14px 0}.mast .brand{font-size:20px;gap:7px}.mast .link{font-size:13px;min-height:36px;gap:6px;padding:0 11px}.intro{margin:26px 0 34px;gap:17px}.intro h1{font-size:clamp(43px,11vw,59px);line-height:1.04}.intro p{font-size:16px;max-width:43ch}.actions .link{font-size:14px;min-height:42px;padding:0 10px}.bar{gap:8px;padding:7px 8px 4px}.bar code{font-size:11px}.bar .toggle{font-size:12px;min-height:31px;min-width:113px}.pause{width:31px}.bar label{min-height:31px}.bar label svg{width:15px}.gallery{grid-template-columns:1fr;gap:25px}.preview{border-radius:10px}.pills{gap:7px}.pills label{font-size:13px;padding:7px 14px}.caption b{font-size:23px}.caption small{font-size:15px}.build{padding:23px 18px}.build h2{font-size:32px}.build p{font-size:16px}.build .link{font-size:13px;padding:0 8px}.links a{font-size:14px}.explain p{font-size:16px}footer{font-size:11px}}
+@media(max-width:374px){body{padding:0 12px}.actions .link{font-size:13px;padding:0 8px}.bar .pulse{display:none}.pills label{padding:6px 12px}.intro h1{font-size:40px}.mast .brand{font-size:18px}.mast .link{font-size:12px}.build .link{font-size:12px}.build{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){.sample .render{animation-play-state:paused}.sample:has(#pause:checked) .render{animation-play-state:running}.bar .pause .show{display:none}.bar .pause:not(:has(:checked)) .hide{display:flex}.bar .pause:has(:checked) .show{display:flex}.bar .pause:has(:checked) .hide{display:none}}
+@media(max-width:800px){.intro{display:grid;grid-template-columns:minmax(0,1fr)}.intro .sample{width:100%;min-width:0}.sample .bar{width:100%}}
+.preview{object-fit:contain;background:#0f192c}
+.entry[data-id=dither] img{background:#11122b}
+.entry[data-id=lantern] img{background:#161a39}
+.entry[data-id=flight] img,.entry[data-id=facet] img,.entry[data-id=cube] img{object-fit:cover}
+.entry[data-id=relay] img,.entry[data-id=firststeps] img{background:#182128}
+/* Keep the last four cards together at wide viewports. */
+@media(min-width:1001px){
+ #collection:has(#all:checked) .gallery{grid-template-columns:repeat(12,minmax(0,1fr))}
+ #collection:has(#all:checked) .entry{grid-column:span 4}
+ #collection:has(#all:checked) .entry:nth-last-child(-n+8){grid-column:span 3}
+ #collection:has(#all:checked) .entry:nth-last-child(-n+8) .caption{gap:8px;align-items:flex-start}
+ #collection:has(#all:checked) .entry:nth-last-child(-n+8) .caption b{font-size:clamp(19px,1.5vw,24px)}
+}
+.entry[data-id=orbit] img{object-fit:cover}
+.entry[data-id=film] img{background:#101329}
+.caption>span{flex-shrink:0}
+a:focus-visible,.entry:focus-visible{outline:3px solid #c03a14;outline-offset:5px;border-radius:8px}
+@media(max-width:1070px) and (min-width:1001px){#collection:has(#all:checked) .entry:nth-last-child(-n+8) .caption>span{width:28px;height:28px}}
+
+
+@property --tick{syntax:"<integer>";inherits:false;initial-value:0}
+@supports (font-feature-settings:"ss04" calc(mod(round(down, 3 / 2, 1), 2))){
+.sample .render{font-feature-settings:"rlig" 1,"kern" 1,"ss01" var(--ends,0),"ss02" var(--scan,0),"ss03" 1,
+  "ss04" calc(mod(round(down, var(--tick) / 1, 1), 2)),
+  "ss05" calc(mod(round(down, var(--tick) / 2, 1), 2)),
+  "ss06" calc(mod(round(down, var(--tick) / 4, 1), 2)),
+  "ss07" calc(mod(round(down, var(--tick) / 8, 1), 2)),
+  "ss08" calc(mod(round(down, var(--tick) / 16, 1), 2)),
+  "ss09" calc(mod(round(down, var(--tick) / 32, 1), 2)),
+  "ss10" calc(mod(round(down, var(--tick) / 64, 1), 2)),
+  "ss11" calc(mod(round(down, var(--tick) / 128, 1), 2)),
+  "ss12" calc(mod(round(down, var(--tick) / 256, 1), 2))}
+}</style>
+</head>
+<body>
+<header class="mast">
+ <a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 40 40" class="symbol">
+<path fill="#fc512a" d="M8 4H32V8H36V12H40V32H36V36H28V32H24V28H16V32H12V36H4V32H0V12H4V8H8Z"/>
+<path class="eyes" fill="#fff5df" d="M8 15H12V11H16V15H20V19H16V23H12V19H8ZM26 11H30V15H26ZM30 17H34V21H30ZM24 19H28V23H24Z"/></svg><span>Glyph Arcade</span></a>
+ <nav><a href="#collection">Experiments</a><a href="film/">Watch trailer</a><a href="#inside">How it works</a></nav>
+ <a class="link solid" href="studio/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> Open Studio</a>
+</header>
+<main id="top">
+ <section class="intro">
+  <article>
+   <div class="eyebrow"><span></span> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
+   <h1>The game <br>is a <em>font.</em></h1>
+   <p>One line of text flies this ship. Change the typeface to see the letters, or take the controls and write your own flight.</p>
+   <div class="actions"><a class="link orange" href="flight/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4v16l14-8Z"/></svg> Play Slipstream</a><a class="link plain" href="facet/">Explore 3D <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+  </article>
+  <div class="sample">
+   <figure>
+    <pre class="render" translate="no" spellcheck="false" aria-label="Slipstream, an animated flight rendered with its own typeface">xdddbbbbaaabbbbbbbbbbbbbzzzaaaaaaaabbbbbbbbbbbbbbbbbbbbbqqqqqqwwwbbbbbbbbbbbbbbbbbbbbbbbcdddddddddddddddddbbbbbbbbbbbbbbccccccccccdddbbbbbbbbbbbbbbbbbbbeewwwwwwwwwbbbbbbbbbbbbbbbbbbbbbqaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbzzzzzzzaaaaaaabbbbbbbbbbbbbbbbbbccccccccbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeddddddddddddbbbbbbbbbbbbbqqqqqqqwwbbbbbbbbbbbbbbbbbbbbbbbzzzzssssbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbTX128Y180Z034X063Y180Z222X063Y180Z034I128J038K128C097TX063Y180Z222X128Y180Z034X128Y180Z222I128J038K128C097TX063Y180Z034X060Y180Z222X060Y180Z034I128J038K128C087TX060Y180Z222X063Y180Z034X063Y180Z222I128J038K128C087TX060Y180Z034X055Y180Z222X055Y180Z034I128J038K128C085TX055Y180Z222X060Y180Z034X060Y180Z222I128J038K128C085TX128Y180Z034X193Y180Z034X193Y180Z222I128J038K128C097TX193Y180Z222X128Y180Z222X128Y180Z034I128J038K128C097TX193Y180Z034X196Y180Z034X196Y180Z222I128J038K128C087TX196Y180Z222X193Y180Z222X193Y180Z034I128J038K128C087TX196Y180Z034X201Y180Z034X201Y180Z222I128J038K128C085TX201Y180Z222X196Y180Z222X196Y180Z034I128J038K128C085TX128Y180Z036X063Y180Z220X063Y180Z036I128J038K128C083TX063Y180Z220X128Y180Z036X128Y180Z220I128J038K128C083TX063Y180Z036X060Y180Z220X060Y180Z036I128J038K128C073TX060Y180Z220X063Y180Z036X063Y180Z220I128J038K128C073TX060Y180Z036X055Y180Z220X055Y180Z036I128J038K128C071TX055Y180Z220X060Y180Z036X060Y180Z220I128J038K128C071TX128Y180Z036X193Y180Z036X193Y180Z220I128J038K128C083TX193Y180Z220X128Y180Z220X128Y180Z036I128J038K128C083TX193Y180Z036X196Y180Z036X196Y180Z220I128J038K128C073TX196Y180Z220X193Y180Z220X193Y180Z036I128J038K128C073TX196Y180Z036X201Y180Z036X201Y180Z220I128J038K128C071TX201Y180Z220X196Y180Z220X196Y180Z036I128J038K128C071TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C103TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C103TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C109TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C101TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C109TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C101TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C117TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C117TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C123TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C115TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C123TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C115TX063Y180Z127X193Y180Z127X193Y180Z129I128J038K128C131TX193Y180Z129X063Y180Z129X063Y180Z127I128J038K128C131TX079Y179Z117X075Y179Z139X075Y179Z117I128J038K128C137TX075Y179Z139X079Y179Z117X079Y179Z139I128J038K128C129TX177Y179Z117X181Y179Z117X181Y179Z139I128J038K128C137TX181Y179Z139X177Y179Z139X177Y179Z117I128J038K128C129TX047Y180Z128X061Y180Z128X042Y113Z128I128J128K038C057TX042Y113Z128X035Y108Z128X047Y180Z128I128J128K038C060TX042Y113Z128X061Y180Z128X056Y180Z134I196J109K184C067TX042Y113Z128X037Y103Z128X035Y108Z128I128J128K038C062TX209Y180Z128X214Y113Z128X195Y180Z128I128J128K038C057TX214Y113Z128X209Y180Z128X221Y108Z128I128J128K038C060TX214Y113Z128X200Y180Z134X195Y180Z128I060J109K184C067TX214Y113Z128X221Y108Z128X219Y103Z128I128J128K038C062TX139Y102Z128X149Y119Z129X154Y117Z128I115J141K040C031TX149Y119Z129X139Y102Z128X137Y107Z129I115J141K040C039TX154Y117Z128X149Y137Z129X154Y139Z128I110J128K040C031TX149Y137Z129X154Y117Z128X149Y119Z129I110J128K040C039TX156Y122Z127X156Y134Z127X164Y128Z127I128J128K038C039TX154Y139Z128X137Y149Z129X139Y154Z128I115J115K040C031TX137Y149Z129X154Y139Z128X149Y137Z129I115J115K040C039TX139Y154Z128X119Y149Z129X117Y154Z128I128J110K040C031TX119Y149Z129X139Y154Z128X137Y149Z129I128J110K040C039TX134Y156Z127X122Y156Z127X128Y164Z127I128J128K038C039TX117Y154Z128X107Y137Z129X102Y139Z128I141J115K040C031TX107Y137Z129X117Y154Z128X119Y149Z129I141J115K040C039TX102Y139Z128X107Y119Z129X102Y117Z128I146J128K040C031TX107Y119Z129X102Y139Z128X107Y137Z129I146J128K040C039TX100Y134Z127X100Y122Z127X092Y128Z127I128J128K038C039TX102Y117Z128X119Y107Z129X117Y102Z128I141J141K040C031TX119Y107Z129X102Y117Z128X107Y119Z129I141J141K040C039TX117Y102Z128X137Y107Z129X139Y102Z128I128J146K040C031TX137Y107Z129X117Y102Z128X119Y107Z129I128J146K040C039TX122Y100Z127X134Y100Z127X128Y092Z127I128J128K038C039TX047Y180Z128X061Y180Z128X042Y113Z128I128J128K038C043TX042Y113Z128X035Y108Z128X047Y180Z128I128J128K038C046TX042Y113Z128X061Y180Z128X056Y180Z134I196J109K184C053TX042Y113Z128X037Y103Z128X035Y108Z128I128J128K038C048TX209Y180Z128X214Y113Z128X195Y180Z128I128J128K038C043TX214Y113Z128X209Y180Z128X221Y108Z128I128J128K038C046TX214Y113Z128X200Y180Z134X195Y180Z128I060J109K184C053TX214Y113Z128X221Y108Z128X219Y103Z128I128J128K038C048TX139Y102Z128X149Y119Z129X154Y117Z128I115J141K040C016TX149Y119Z129X139Y102Z128X137Y107Z129I115J141K040C026TX154Y117Z128X149Y137Z129X154Y139Z128I110J128K040C023TX149Y137Z129X154Y117Z128X149Y119Z129I110J128K040C026TX156Y122Z127X156Y134Z127X164Y128Z127I128J128K038C026TX154Y139Z128X137Y149Z129X139Y154Z128I115J115K040C016TX137Y149Z129X154Y139Z128X149Y137Z129I115J115K040C026TX139Y154Z128X119Y149Z129X117Y154Z128I128J110K040C023TX119Y149Z129X139Y154Z128X137Y149Z129I128J110K040C026TX134Y156Z127X122Y156Z127X128Y164Z127I128J128K038C026TX117Y154Z128X107Y137Z129X102Y139Z128I141J115K040C016TX107Y137Z129X117Y154Z128X119Y149Z129I141J115K040C026TX102Y139Z128X107Y119Z129X102Y117Z128I146J128K040C023TX107Y119Z129X102Y139Z128X107Y137Z129I146J128K040C026TX100Y134Z127X100Y122Z127X092Y128Z127I128J128K038C026TX102Y117Z128X119Y107Z129X117Y102Z128I141J141K040C016TX119Y107Z129X102Y117Z128X107Y119Z129I141J141K040C026TX117Y102Z128X137Y107Z129X139Y102Z128I128J146K040C023TX137Y107Z129X117Y102Z128X119Y107Z129I128J146K040C026TX122Y100Z127X134Y100Z127X128Y092Z127I128J128K038C026TX128Y128Z152X123Y129Z132X128Y122Z131I057J075K143C000TX128Y122Z131X123Y129Z132X124Y125Z126I059J075K152C003TX128Y122Z131X124Y125Z126X128Y124Z118I085J050K116C003TX124Y125Z126X122Y129Z118X128Y124Z118I072J061K108C001TX124Y125Z126X123Y129Z132X122Y129Z118I043J098K134C000TX128Y124Z118X122Y129Z118X128Y131Z118I128J128K038C005TX128Y126Z117X124Y128Z117X128Y129Z117I128J128K038C002TX125Y128Z139X112Y128Z125X123Y129Z132I147J042K110C000TX123Y129Z132X112Y128Z125X122Y129Z118I137J038K127C000TX122Y129Z118X112Y128Z125X111Y127Z116I143J040K136C002TX121Y130Z118X122Y129Z118X111Y127Z116I142J142K040C001TX112Y128Z125X105Y126Z116X111Y127Z116I143J040K136C002TX111Y127Z116X106Y122Z116X105Y126Z116I128J128K038C000TX121Y125Z118X121Y129Z135X117Y129Z118I065J065K143C004TX117Y129Z118X121Y129Z135X121Y132Z118I075J199K141C001TX121Y132Z118X121Y129Z135X124Y129Z118I191J191K139C001TX124Y129Z118X121Y129Z135X121Y125Z118I199J075K141C000TX121Y125Z118X117Y129Z118X121Y129Z110I068J068K098C003TX117Y129Z118X121Y132Z118X121Y129Z110I076J197K102C011TX121Y132Z118X124Y129Z118X121Y129Z110I190J190K105C003TX124Y129Z118X121Y125Z118X121Y129Z110I197J076K102C011TX121Y126Z125X116Y117Z116X119Y127Z117I212J105K104C002TX121Y126Z125X119Y127Z117X116Y117Z116I044J151K152C001TX128Y128Z152X128Y122Z131X133Y129Z132I199J075K143C000TX128Y122Z131X132Y125Z126X133Y129Z132I197J075K152C003TX128Y122Z131X128Y124Z118X132Y125Z126I171J050K116C003TX132Y125Z126X128Y124Z118X134Y129Z118I184J061K108C001TX132Y125Z126X134Y129Z118X133Y129Z132I213J098K134C000TX128Y124Z118X128Y131Z118X134Y129Z118I128J128K038C005TX128Y126Z117X128Y129Z117X132Y128Z117I128J128K038C002TX131Y128Z139X133Y129Z132X144Y128Z125I109J042K110C000TX133Y129Z132X134Y129Z118X144Y128Z125I119J038K127C000TX134Y129Z118X145Y127Z116X144Y128Z125I113J040K136C002TX135Y130Z118X145Y127Z116X134Y129Z118I114J142K040C001TX144Y128Z125X145Y127Z116X151Y126Z116I113J040K136C002TX145Y127Z116X151Y126Z116X150Y122Z116I128J128K038C000TX135Y125Z118X139Y129Z118X135Y129Z135I191J065K143C004TX139Y129Z118X135Y132Z118X135Y129Z135I181J199K141C001TX135Y132Z118X132Y129Z118X135Y129Z135I065J191K139C001TX132Y129Z118X135Y125Z118X135Y129Z135I057J075K141C000TX135Y125Z118X135Y129Z110X139Y129Z118I188J068K098C003TX139Y129Z118X135Y129Z110X135Y132Z118I180J197K102C011TX135Y132Z118X135Y129Z110X132Y129Z118I066J190K105C003TX132Y129Z118X135Y129Z110X135Y125Z118I059J076K102C011TX135Y126Z125X137Y127Z117X140Y117Z116I044J105K104C002TX135Y126Z125X140Y117Z116X137Y127Z117I212J151K152C001H</pre>
+   </figure>
+   <div class="bar">
+     <label class="pause" title="Pause or resume"><input type="checkbox" id="pause" aria-label="Pause playback"><span class="show"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5v14m8-14v14"/></svg></span><span class="hide"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4v16l14-8Z"/></svg></span></label>
+     <code>Slipstream.ttf</code>
+     <span class="pulse"></span>
+     <label class="toggle"><input type="checkbox" id="reveal" aria-label="Show letters"><span class="show"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> Show letters</span><span class="hide"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 9 11l-7 4v2l8-2v4l-2 2h8l-2-2v-4l8 2v-2l-7-4Z"/></svg> Show flight</span></label>
+   </div>
+  </div>
+ </section>
+ <section id="collection">
+  <div class="titleline">
+   <h2>Experiments<sup>23</sup></h2>
+   <nav class="pills" aria-label="Filter experiments">
+    <label><input type="radio" name="view" id="all" checked>All</label>
+    <label><input type="radio" name="view" id="games">Games</label>
+    <label><input type="radio" name="view" id="labs">Labs</label>
+    <label><input type="radio" name="view" id="films">Films</label>
+   </nav>
+  </div>
+  <div class="gallery"><a class="entry lab" href="facet/" data-id="facet">
+   <img alt="" class="preview" src="cards/facet-747773a8679e.webp"  decoding="async">
+   <div class="caption"><div><b>Facet</b><small>Edit a mesh in a typeface</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="orbit/" data-id="orbit">
+   <img alt="" class="preview" src="cards/orbit-340da4d41d3a.webp"  decoding="async">
+   <div class="caption"><div><b>Orbit</b><small>Turn your name into a sculpture</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game film" href="recursor-ii/" data-id="recursorii">
+   <img alt="" class="preview" src="cards/recursorii-836d1c085675.webp"  decoding="async">
+   <div class="caption"><div><b>Recursor II</b><small>Take over a three-game trailer</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="dither/" data-id="dither">
+   <img alt="" class="preview" src="cards/dither-94b25a918652.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Dither</b><small>Type a prompt to draw a sprite</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry film" href="film/" data-id="film">
+   <img alt="" class="preview" src="cards/film-f8cf24a921ce.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Slipstream · The Cut</b><small>Edit a film made from one line</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="dungeon-ii/" data-id="dungeonii">
+   <img alt="" class="preview" src="cards/dungeonii-3f700a3838c1.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Dungeon II</b><small>Hunt four seals and a wyrm</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="lantern/" data-id="lantern">
+   <img alt="" class="preview" src="cards/lantern-f8422ea6f130.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Lantern Strait</b><small>Sail three puzzle maps</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="vista/" data-id="vista">
+   <img alt="" class="preview" src="cards/vista-453a6dbec29a.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Vista</b><small>Explore generated landscapes</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="atlas/" data-id="atlas">
+   <img alt="" class="preview" src="cards/atlas-f9c08b09dfe5.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Atlas</b><small>Describe a scene in plain English</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="sun-vault/" data-id="sunvault">
+   <img alt="" class="preview" src="cards/sunvault-2981627c586e.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Sun Vault</b><small>Explore a temple in first person</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="afterburn/" data-id="afterburn">
+   <img alt="" class="preview" src="cards/afterburn-6ce51d185127.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Afterburn</b><small>Race three rivals after dark</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="crownfall/" data-id="crownfall">
+   <img alt="" class="preview" src="cards/crownfall-744ade960e5a.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Crownfall</b><small>Build an island citadel</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game film" href="recursor/" data-id="recursor">
+   <img alt="" class="preview" src="cards/recursor-95f4d9a1c37c.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Recursor</b><small>Carry the sun across three worlds</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="neuron/" data-id="neuron">
+   <img alt="" class="preview" src="cards/neuron-909083fcbd5a.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Neuron</b><small>Turn noise into a 32 × 24 picture</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="bramble/" data-id="bramble">
+   <img alt="" class="preview" src="cards/bramble-04f12e0d740e.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Bramble</b><small>Gather peaches in a platformer</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="relay/" data-id="relay">
+   <img alt="" class="preview" src="cards/relay-7a5f03917dbe.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Relay</b><small>Solve a panel of 24 switches</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="dungeon/" data-id="dungeon">
+   <img alt="" class="preview" src="cards/dungeon-900d74efbe9a.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Dungeon</b><small>Find three keys in the original RPG</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="echo/" data-id="echo">
+   <img alt="" class="preview" src="cards/echo-77b4c4371e24.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Echo</b><small>Solve a maze with earlier selves</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="clash/" data-id="clash">
+   <img alt="" class="preview" src="cards/clash-318c4db24817.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Clash</b><small>Duel a friend on one keyboard</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="pip/" data-id="pip">
+   <img alt="" class="preview" src="cards/pip-091ebabb0805.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Pip</b><small>Raise a tiny creature</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game" href="flight/" data-id="flight">
+   <img alt="" class="preview" src="cards/flight-9828f80beb80.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>Slipstream</b><small>Thread twelve gates in 3D</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry game lab" href="first-steps/" data-id="firststeps">
+   <img alt="" class="preview" src="cards/firststeps-c2a9a04d93bc.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>First Steps</b><small>Move a pilot with your first program</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a>
+<a class="entry lab" href="cube/" data-id="cube">
+   <img alt="" class="preview" src="cards/cube-f1c7d494945c.webp" loading="lazy" decoding="async">
+   <div class="caption"><div><b>First cube</b><small>Inspect the original 3D proof</small></div><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></span></div>
+ </a></div>
+ </section>
+ <section class="explain" id="inside">
+  <div><div class="eyebrow"><span></span> Under the hood</div><h2>How it works</h2></div>
+  <div>
+   <p>A font can turn two letters into a single shape. Glyph Arcade uses thousands of these rules in sequence. They read your keystrokes, update the game and draw the result.</p>
+   <p>In Orbit, the letters of your name become a 3D sculpture. In Slipstream and Facet, the text also contains the corners of 3D triangles. Font rules rotate them and work out how wide to draw each row. The browser supplies the clock and shows the glyphs. In earlier games like Recursor II, the font combines hand-built scenes and sprites.</p>
+   <p>Try a proof with JavaScript disabled, or open Studio and change the rules yourself. Recent desktop Chrome and Edge are the best-tested players.</p>
+   <div class="links">
+    <a href="orbit/proof.html">Type a sculpture <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="flight/proof.html">Fly without scripts <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="facet/proof.html">Rotate the models <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="cube/">First cube <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+   </div>
+  </div>
+ </section>
+ <section class="build">
+  <div><h2>Make a game.</h2><p>Edit an example, test your keys and compile a TrueType file.</p></div>
+  <div class="actions"><a class="link plain" href="downloads/Facet-SDK.zip" download><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 3D source</a><a class="link solid" href="studio/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> Open Studio</a></div>
+ </section>
+</main>
+<footer><a href="#top">Glyph Arcade ↑</a><a href="https://maxbridgland.com/">Max Bridgland ↗</a></footer>
+<!-- GLYPH ARCADE    /    Max Bridgland
+
+Original games, procedural scenes, compiler and player built for Glyph Arcade. Inspired by Taylor’s smart font demonstrations at https://taylor.fyi/smartfonts/. The optional debugger uses HarfBuzz and harfbuzzjs. Game artwork and the interface include lettering from Space Grotesk and IBM Plex Mono. Their licenses follow.
+
+—————————————————————————————————————————————
+
+notices
+
+HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
+For parts of HarfBuzz that are licensed under different licenses see individual
+files names COPYING in subdirectories where applicable.
+
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+
+For full copyright notices consult the individual files in the package.
+
+
+Permission is hereby granted, without written agreement and without
+license or royalty fees, to use, copy, modify, and distribute this
+software and its documentation for any purpose, provided that the
+above copyright notice and the following two paragraphs appear in
+all copies of this software.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
+
+—————————————————————————————————————————————
+
+harfbuzzjs
+
+Copyright (c) 2019-2026 The harfbuzzjs project authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+space-grotesk
+
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+—————————————————————————————————————————————
+
+ibm-plex-mono
+
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</body></html>

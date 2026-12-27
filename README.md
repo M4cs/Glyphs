@@ -1,0 +1,63 @@
+# Glyphs
+
+Interactive TrueType experiments by Max Bridgland. The gallery opens with Neuron XL turning a line of text into pixel art. Use **Replay** to watch the diffusion passes, choose a step to inspect the image, or use **Text** to reveal the prompt, seed and noise characters. Follow a picture to the editor, or open **Run without JS** to edit the string directly.
+
+The second feature is the TrueType game engine. Play Slipstream, switch the font off to see its input, or build a game in Glyph Studio. The collection has 26 entries including a playable film and the earlier models.
+
+**[Open the Railway preview](https://glyphs-production.up.railway.app)** · [Manage the deployment](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3)
+
+## Run the exact site
+
+From the root of this repo, with Python installed, run
+
+```sh
+python -m http.server 8427 --bind 127.0.0.1 --directory site
+```
+
+Open [the gallery](http://127.0.0.1:8427/) in desktop Chrome or Edge. Serve the folder over HTTP so font downloads, the compiler worker and game assets resolve correctly.
+
+| Experiment | Local URL |
+| --- | --- |
+| Neuron XL · 72 × 48 | [Editor](http://127.0.0.1:8427/neuron/) · [No-script proof](http://127.0.0.1:8427/neuron/proof.html) |
+| Neuron Ultra · 96 × 64 | [Editor](http://127.0.0.1:8427/neuron/ultra/) · [No-script proof](http://127.0.0.1:8427/neuron/ultra/proof.html) |
+| Game engine | [Studio](http://127.0.0.1:8427/studio/) · [Dungeon II](http://127.0.0.1:8427/dungeon-ii/) · [Recursor II](http://127.0.0.1:8427/recursor-ii/) |
+| 3D experiments | [Slipstream](http://127.0.0.1:8427/flight/) · [Facet](http://127.0.0.1:8427/facet/) · [Orbit](http://127.0.0.1:8427/orbit/) · [Playable cut](http://127.0.0.1:8427/film/) |
+
+## Rebuild from a clean clone
+
+Use Python 3.11+ and Node.js 22. These commands use only standard libraries and require no credentials or network. Run them from the repository root.
+
+```sh
+python source/rebuild.py
+python source/rebuild.py --to outputs/review
+```
+
+The first command builds in a temporary directory and checks every file against `site/`. The second writes a candidate to a new directory, including a full static tree, a site ZIP and the offline gallery page. Run the local server with `--directory outputs/review/site` to test that candidate. Its offline gallery links expect the original standalone apps alongside the HTML. The complete static tree works independently of those optional files.
+
+The build recovers the earlier 161-file collection from unchanged assets in `site/` plus five superseded files and a hash manifest under `source/release/`. It reassembles the two original training checkpoints from the bundled font downloads and reads their model specifications. It then runs the gallery generator and checks the fonts, links, original games and ZIP members. The static tree serves as the release record for the trained fonts, apps and game assets, so leave it intact while editing the gallery. Review the proposed changes before replacing files in `site/`.
+
+## Projects
+
+- [Gallery generator](source/press/showcase/README.md) contains the layout, prompt choices, contact-sheet art and local browser checks. The landing page works with JavaScript disabled. The hero, language comparison and Slipstream demo shape actual text. The strip of twelve labeled previews uses browser captures of the actual font. Each links to its original prompt and seed.
+- [Glyph Arcade](Glyph-Arcade/README.md) includes the game compiler, Studio, examples, release fonts, world generators, authoring documentation and tests. The compact project files use the embedded artwork of the matching Recursor II font. When rebuilding the standalone arcade without a local cover cache, follow its production guide to regenerate covers.
+- [Facet SDK](Facet-SDK/README.md) contains the 3D compiler, import tools, samples, proofs and demos.
+- [Earlier image experiments](source/press/diffusion/) include Dither, Vista and Atlas with model inputs and reusable trained artifacts. [Shared font code](source/press/glyph/) builds their OpenType tables.
+- [Neuron.ttf](https://github.com/M4cs/Neuron.ttf/tree/9df9e5211613f77f04c9f62a3e0845cf977e7e2e) is an independent private repository for the XL and Ultra model compilers and training source. Check out commit `9df9e5211613f77f04c9f62a3e0845cf977e7e2e` in a separate working tree for model development. The optional local `Neuron.ttf/` directory is ignored here. Railway needs no private submodule or access to that repository.
+
+Both model editions have 16 reverse steps, a fixed learned vocabulary of 1,982 subject labels and 128 settings. Terms may share a label. The WOFF2 files retain the runtime tables. Each editor can reassemble its original TrueType file, including its separate training checkpoint, from three binary download parts. The numbered parts must remain byte-identical and must never be tagged as independently gzip-encoded HTTP content.
+
+## Deployment
+
+The dedicated Railway project is **Glyphs** in the personal workspace. Its **glyphs** Website follows `M4cs/Glyphs` on `main`. The production root directory is `/site`, the builder is Railpack, and the configured health path is `/`. Only the content of `site/` belongs on the public origin. Leave fallback routing disabled so nested experiments retain their own directory indexes and missing pages use `404.html`.
+
+To update the preview, verify the candidate first, then commit the reviewed `site/` changes to `main`. The nested model checkout, standalone outputs, archives, reports and transient build directories stay local. The deployment works directly from the tracked static tree.
+
+The intended domain in canonical tags is `glyphs.maxbridgland.com`. DNS and custom domain linking are managed separately. The preview URL works on its own.
+
+Run the release checks after a deployment. Add `--full` to download and compare every public asset with the local tree, including both videos.
+
+```sh
+python source/smoke.py https://glyphs-production.up.railway.app
+```
+
+Third-party notices are packaged with the [website](site/licenses.txt), [arcade](Glyph-Arcade/notices/) and the individual source projects.

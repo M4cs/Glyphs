@@ -1,0 +1,161 @@
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url(../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2);
+  font-weight: 300 700;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);
+  font-weight: 500;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  margin: 0;
+  background: #ff5627;
+  background-image: radial-gradient(#d84017 1.7px, transparent 1.7px);
+  background-size: 20px 20px;
+  font:
+    500 36px/1 'Space Grotesk',
+    sans-serif;
+}
+#editor {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 960px 561px;
+}
+.pure #editor {
+  transform: none !important;
+}
+.pure .proof {
+  width: 1920px;
+  height: 1080px;
+  border: none;
+  box-shadow: none;
+}
+.pure .pr-frame {
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  border-radius: 0;
+}
+.proof:not(.pr-raw) .pr-screen {
+  width: 768px;
+  height: 432px;
+  font-size: 432px;
+  transform: scale(1.5);
+  will-change: transform;
+}
+.pure .proof:not(.pr-raw) .pr-screen {
+  transform: scale(2.5);
+}
+.pure .pr-foot,
+.pure .pr-header {
+  visibility: hidden;
+}
+#mouse,
+#tap {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+}
+#mouse {
+  filter: drop-shadow(2px 5px 3px #150f0c44);
+}
+#tap {
+  border: 5px solid #ff4921;
+  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  z-index: 3;
+}
+#end {
+  transform: translateY(100%);
+  position: absolute;
+  inset: 0;
+  background: #161611;
+  color: #fffdf4;
+  display: flex;
+  flex-direction: column;
+  padding: 86px 110px;
+  z-index: 6;
+}
+.topline,
+.bottomline,
+.wordmark,
+.endnote {
+  display: flex;
+  align-items: center;
+}
+.topline,
+.bottomline {
+  justify-content: space-between;
+  font: 500 33px/1.25 'IBM Plex Mono';
+  letter-spacing: 0.04em;
+}
+.topline {
+  border-bottom: 2px solid #68685b;
+  padding-bottom: 34px;
+}
+.wordmark {
+  font: 700 72px/1 'Space Grotesk';
+  letter-spacing: -0.062em;
+  word-spacing: 0.035em;
+  gap: 18px;
+}
+.wordmark .symbol {
+  height: 82px;
+  color: #ff5627;
+}
+.wordmark .eyes {
+  fill: #161611;
+}
+.title {
+  font: 700 223px/1 'Space Grotesk';
+  letter-spacing: -0.082em;
+  word-spacing: 0.065em;
+  margin: 155px 0 62px -10px;
+  white-space: nowrap;
+}
+.title em {
+  color: #ff5627;
+  font-style: normal;
+}
+.endnote {
+  font: 500 42px/1.2 'IBM Plex Mono';
+  gap: 38px;
+  letter-spacing: -0.025em;
+}
+.endnote b {
+  font-weight: 500;
+}
+.endnote .plus {
+  font-size: 56px;
+  color: #ffbd40;
+}
+.bottomline {
+  margin-top: auto;
+  gap: 50px;
+  color: #fffdf4;
+}
+.wave {
+  flex: 1;
+  height: 25px;
+  background: repeating-linear-gradient(
+    118deg,
+    #ff5627 0px,
+    #ff5627 8px,
+    transparent 8px,
+    transparent 17px
+  );
+}

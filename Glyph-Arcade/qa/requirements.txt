@@ -1,0 +1,6 @@
+playwright
+pillow
+numpy
+fonttools
+brotli
+uharfbuzz

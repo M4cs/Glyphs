@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data: 'self'; img-src data: 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>MODEL.ttf · Diffusion Lab / Glyph Arcade</title>
+<meta name="description" content="TAGLINE Watch a tiny trained diffusion model generate pixel art inside a font. Type a prompt, step through denoising and export the result without scripts.">
+<meta property="og:title" content="MODEL.ttf · Diffusion Lab">
+<meta property="og:description" content="TAGLINE One font, one line of text and a tiny trained model.">
+<meta property="og:image" content="https://glyphs.maxbridgland.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="ICONURL">
+<style id="typeface">@font-face{font-family:Sample;src:url("FONTFILE") format("truetype");font-display:block}</style>
+<style>LABCSS</style>
+</head>
+<body class="ROUTE">
+<header>
+ <a class="brand" id="brand" href="../" aria-label="All Glyph Arcade experiments">BRAND<span>Glyph Arcade</span><small>DIFFUSION LAB</small></a>
+ <div class="group">
+  <a class="btn quiet" href="#how" id="help">How it works</a>
+  <button id="proof" title="Download script-free HTML" class="btn">[file] Script-free HTML</button>
+  <button id="get" class="btn dark">[download] MODEL.ttf</button>
+ </div>
+</header>
+<main>
+ <div class="intro"><div><h1>MODEL<em>.ttf</em></h1><p>TAGLINE</p></div>
+ <nav aria-label="Diffusion models"><a href="../vista/" id="Vista" class="link">[image] Vista</a><a href="../dither/" id="Dither" class="link">[pixel] Dither</a></nav></div>
+ <div class="lab" id="lab">
+  <div class="visual">
+   <div id="viewer">
+    <figure id="panel">
+     <div class="frame">
+       <pre id="screen" class="art" translate="no" spellcheck="false" aria-label="OPENING">OPENING</pre>
+     </div>
+     <div class="literal-label">Plain text</div>
+    </figure>
+    <div class="controls">
+     <button id="run" class="btn accent" aria-label="Replay steps"><span class="go">[replay] Replay</span><span class="hold">[pause] Pause</span></button>
+     <input type="range" min="0" max="STEPS" step="1" value="STEPS" id="scrub" aria-label="Denoising step">
+     <output id="counter" for="scrub">STEPS / STEPS</output>
+     <button id="plain" title="Toggle the font" aria-pressed="false" aria-label="Show or hide raw prompt">[code] <span>Text</span></button>
+     <button id="full" title="Fullscreen" aria-label="Fullscreen">[full]</button>
+    </div>
+   </div>
+   <section class="timeline" aria-label="Denoising steps">
+    <div class="micro"><span>INITIAL NOISE</span><i></i><span>FINAL SAMPLE</span></div>
+    <div id="steps" style="--steps:NFRAMES"></div>
+   </section>
+  </div>
+  <aside>
+   <form id="promptForm" autocomplete="off">
+    <div class="heading"><h2>Prompt</h2><button type="button" id="copy" class="bare" title="Copy prompt">[copy] Copy</button></div>
+    <p id="describe">Type a phrase or use the controls below.</p>
+    <div class="inputbox">
+     <textarea id="prompt" rows="2" maxlength="78" autocapitalize="none" spellcheck="false" aria-label="Prompt" aria-describedby="describe" translate="no">OPENING</textarea>
+     <button class="send" title="Generate (Enter)" aria-label="Generate">[enter]</button>
+    </div>
+    <div role="alert" id="error" hidden></div>
+   </form>
+   <div class="tune">
+    <div><label class="key" for="object">SUBJECTLABEL</label><select id="object"></select></div>
+    <div><label class="key" for="seed">Seed</label><div class="seedbox"><input type="text" id="seed" inputmode="numeric" autocapitalize="off" autocomplete="off" maxlength="4" pattern="[0-9]{4}"><button id="roll" title="Change only the seed" aria-label="Random seed">[dice]</button></div></div>
+   </div>
+   <div class="palette">
+    <div class="heading"><b class="key">COLORLABEL</b><span id="current"></span></div>
+    <div id="colors" class="swatches" role="group" aria-label="COLORLABEL"></div>
+   </div>
+   <div class="footnote">
+    <div><strong>STEPS steps</strong><small>DIMENSIONS PX</small></div>
+    <p>MODEL does the sampling inside the font. The page changes the text and the step number.</p>
+    <button class="btn" id="random">[shuffle] Surprise me</button>
+   </div>
+  </aside>
+ </div>
+ <noscript>Open MODEL-noJS.html to type prompts and replay the steps without scripts.</noscript>
+ <div class="examples">
+   <div class="heading"><h2>Try a prompt</h2><button id="remix" class="bare">[replay] New seeds</button></div>
+   <div id="cards"></div>
+ </div>
+ <details id="how">
+  <summary>How the font samples an image</summary>
+  <div class="methods">
+   <article><small>01 / TEXT</small><h3>Read the prompt</h3><p>The font recognizes a small set of words. A subject selects a trained class. Four digits seed the noise. Leave them out to use <b>5218</b>.</p></article>
+   <article><small>02 / MODEL</small><h3>Remove the noise</h3><p>DENOISING</p></article>
+   <article><small>03 / DRAWING</small><h3>Paint the sample</h3><p>PAINTING</p></article>
+  </div>
+  <p class="fine"><b>Try it offline.</b> Download the script-free HTML. It contains this font, your exact line and CSS that advances the PLAY axis. Change the font to monospace to see the prompt. Use desktop Chrome or Edge for the tested rendering path.</p>
+  <p class="fine"><b>Scope.</b> LIMITS The model was trained on synthetic examples made for Glyph Arcade. OpenType rules contain the quantized predictions for each possible local input. The neural network runs during compilation. The reverse diffusion sampler runs during text shaping.</p>
+ </details>
+ <details id="inspect">
+  <summary>Inspect the font file</summary>
+  <p id="inspectStatus" class="fine" aria-live="polite">Open this section to read the TrueType tables.</p>
+  <div id="content" hidden>
+   <div class="data">
+    <div><b id="countParameters"></b><span>Trained parameters</span></div>
+    <div><b id="countRows"></b><span>Local predictions</span></div>
+    <div><b id="countLookups"></b><span>GSUB lookups</span></div>
+    <div><b id="countGlyphs"></b><span>Glyphs</span></div>
+   </div>
+   <div id="sizebar" aria-hidden="true"></div>
+   <div id="legend"></div>
+   <p class="fine">The font can run with the two private tables removed. <b>GSUB</b> contains the compiled sampler. <b>DIFW</b> preserves the original NumPy weights so you can recover them. <b>DIFS</b> records the schedule, measurements and checksums.</p>
+   <div class="downloads">
+    <button class="btn dark" id="getWeights">[download] Extract weights</button>
+    <button class="btn" id="getSpec">[file] Manifest</button>
+   </div>
+  </div>
+ </details>
+ <details id="vocabulary">
+  <summary>Words to try</summary>
+  <div class="words">GUIDE</div>
+ </details>
+</main>
+<footer><a id="all" href="../#collection">← All experiments</a><span>GLYPH ARCADE / MAX BRIDGLAND</span></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module">
+LABSCRIPT
+</script>
+<!-- NOTICES -->
+</body></html>

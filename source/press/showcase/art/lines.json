@@ -1,0 +1,68 @@
+{
+  "noise": "a6d39e615ea2d1b296b83dfb4bc0918e5c172194ee469ac16863df07e4136980",
+  "ttf": "d701e5ae73c53434313bdc6800ad69d8c397a056525536405de677dfd1ad4c72",
+  "prompts": [
+    [
+      "a pink cat riding a skateboard in a skatepark",
+      "5218"
+    ],
+    [
+      "a purple alien piloting a UFO in space",
+      "5218"
+    ],
+    [
+      "a white rabbit on a unicorn in candyland",
+      "5218"
+    ],
+    [
+      "a red panda playing drums at a concert",
+      "5218"
+    ],
+    [
+      "a knight with a sword in the ice castle",
+      "5218"
+    ],
+    [
+      "a panda with sunglasses driving a car in cyberspace",
+      "5218"
+    ],
+    [
+      "a ghost in a teacup in a potion lab",
+      "5218"
+    ],
+    [
+      "a mouse flying a plane at sunset",
+      "5218"
+    ],
+    [
+      "an astronaut playing a guitar on the moon",
+      "5218"
+    ],
+    [
+      "a fox and a cat wearing sunglasses at the pool",
+      "5218"
+    ],
+    [
+      "a red panda riding a bicycle in the old town",
+      "5218"
+    ],
+    [
+      "a penguin with a crown riding a turtle",
+      "5218"
+    ]
+  ],
+  "shots": [
+    "cfcf14967633375cae6b0ddb90b1328badb4c9ca34f5eb65ca481491df74d398",
+    "babe258d3da0bd1296aae837a29bbf67b0fda439a75f7277a012bfa42f874f06",
+    "c35e71be1af75472a99eb5c5a55350d0b0db47dcbc68789eed30697c7c4e6507",
+    "3bd0eed8b7772b258a43089a3221a065368c32d62cf935c49228e5cbfeb4fc6d",
+    "592a84f62be9c0f7b101d4b212537d18f63b0b32487abca2538d01a25c869159",
+    "39ffa99573155f3008646f49e6d80a0a487ce0ed64aea0c6eee6da0d7708b74b",
+    "911cf40c515e8cb76f2309cefaecec06a8b5a5fa50cc385512cb4d2f467f2aba",
+    "1ca30cf1dd37bc4f46ce8784396de861f3c7ab31fb2fe8a1245813849effbb09",
+    "a40c841bb03d50d112ab036ab60878d5372ecec7a909e40b9466e6988995d456",
+    "374dbb1482b485f994d71339a8de26ad43c1a9178c3c799fb5ff34cc554a616d",
+    "87d78b981624b7406411ca6d55b4a48f9301673f88bda3070009c2d328ea5271",
+    "17c94952ce9aedca01c7a92c049513ad54be198a164b26d2876bfeafd883be10"
+  ]
+}

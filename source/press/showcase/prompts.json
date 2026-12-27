@@ -1,0 +1,82 @@
+{
+  "xl": [
+    "a blue toad driving a car",
+    "a knight on a unicorn in aurora city",
+    "a dragon playing guitar in candyland",
+    "a fox with sunglasses on a snowboard",
+    "a penguin eating pizza at a diner",
+    "a red panda and a penguin in a red car"
+  ],
+  "wall": [
+    [
+      "a pink cat riding a skateboard in a skatepark",
+      "5218"
+    ],
+    [
+      "a purple alien piloting a UFO in space",
+      "5218"
+    ],
+    [
+      "a white rabbit on a unicorn in candyland",
+      "5218"
+    ],
+    [
+      "a red panda playing drums at a concert",
+      "5218"
+    ],
+    [
+      "a knight with a sword in the ice castle",
+      "5218"
+    ],
+    [
+      "a panda with sunglasses driving a car in cyberspace",
+      "5218"
+    ],
+    [
+      "a ghost in a teacup in a potion lab",
+      "5218"
+    ],
+    [
+      "a mouse flying a plane at sunset",
+      "5218"
+    ],
+    [
+      "an astronaut playing a guitar on the moon",
+      "5218"
+    ],
+    [
+      "a fox and a cat wearing sunglasses at the pool",
+      "5218"
+    ],
+    [
+      "a red panda riding a bicycle in the old town",
+      "5218"
+    ],
+    [
+      "a penguin with a crown riding a turtle",
+      "5218"
+    ]
+  ],
+  "prism": [
+    "a dragon in the mountains",
+    "a rocket on the moon",
+    "a ghost in the forest",
+    "a castle at sunset",
+    "a pink robot in space",
+    "a penguin in the snow"
+  ],
+  "ultra": "a knight on a unicorn in aurora city",
+  "lab": "a pink cat riding a skateboard in a skatepark 5218",
+  "languages": [
+    ["en", "English", "a blue toad driving a red car"],
+    ["es", "Español", "un sapo azul conduciendo un coche rojo"],
+    ["fr", "Français", "un crapaud bleu qui conduit une voiture rouge"],
+    ["de", "Deutsch", "eine blaue Kröte fährt ein rotes Auto"],
+    ["it", "Italiano", "un rospo blu alla guida di una macchina rossa"],
+    ["pt", "Português", "um sapo azul dirigindo um carro vermelho"]
+  ],
+  "camera": [
+    ["close-up", "close up, a blue toad driving a red car"],
+    ["wide shot", "wide shot, a blue toad driving a red car"]
+  ]
+}

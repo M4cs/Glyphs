@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Facet.ttf • 3D type lab / Glyph Arcade</title>
+<style id="face">@font-face{font-family:Facet;src:url("FONTFILE") format("truetype")}</style>
+<style>BASESTYLE</style>
+</head>
+<body>
+<header class="mast">
+  BRANDMARK
+  <div class="right"><a class="quiet link" href="#how">How it works</a>ARCADELINK<button class="solid" id="ttf">[download] Facet.ttf</button></div>
+</header>
+<main>
+  <div class="intro">
+   <div><h1>Facet<span>.ttf</span></h1><p>A 3D renderer inside a font.</p></div>
+   <div class="right"><button class="plain" id="proof">[file] Export script-free HTML</button><button class="plain" id="import">[upload] Import OBJ</button></div>
+   <input type="file" hidden id="choose" accept=".obj,.txt,text/plain">
+  </div>
+  <div class="workspace">
+   <div class="left">
+    <section class="player" id="player" aria-label="3D viewer">
+     <div class="stage" id="stage" tabindex="0" role="group" aria-label="Drag to orbit. Arrow keys to turn, Q and E to roll, plus and minus to zoom.">
+      <pre class="render" id="display" translate="no" spellcheck="false" aria-label="Live text rendered in Facet.ttf"></pre>
+      <div class="osd"><span class="led"></span><span id="caption">KESTREL</span></div>
+      <div class="tag" id="tag">84 TRIANGLES</div>
+      <div class="tutorial"><span>[move] Drag to orbit</span><span>Scroll to zoom</span></div>
+      <div id="hint" role="status" hidden></div>
+     </div>
+     <div class="transport">
+      <div class="cluster">
+       <button id="play" class="orange" aria-pressed="true"><span class="on">[pause] Pause</span><span class="off">[play] Spin</span></button>
+       <button id="reset" title="Reset view (R)" aria-label="Reset view">[reset]</button>
+      </div>
+      <div class="seg" id="mode" role="group" aria-label="Rendering mode">
+       <button data-mode="0" aria-pressed="true">Lit</button><button data-mode="1" aria-pressed="false">Edges</button><button data-mode="2" aria-pressed="false">Spans</button>
+      </div>
+      <div class="cluster">
+       <button id="letters" aria-pressed="false" title="Show the exact same text in a plain font (T)">[code] <span>Letters</span></button>
+       <button id="full" title="Fullscreen (F)" aria-label="Fullscreen">[full]</button>
+      </div>
+     </div>
+    </section>
+    <div class="thumbnails" id="thumbs" aria-label="Meshes"></div>
+   </div>
+   <aside class="tools">
+     <div class="tool-head"><div><h2 id="title">Kestrel</h2><div id="desc">Twin-engine interceptor</div></div><code id="idno">01</code></div>
+     <div class="switch" id="tabs" role="group" aria-label="Inspector">
+       <button aria-pressed="true" data-panel="camera">[orbit] Camera</button>
+       <button aria-pressed="false" data-panel="mesh">[tri] Mesh</button>
+     </div>
+     <div id="camera">
+       <div id="sliders"></div>
+       <div class="keygrid">
+        <div><span>Rotate</span><span><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
+        <div><span>Roll</span><span><kbd>Q</kbd> <kbd>E</kbd></span></div>
+        <div><span>Zoom</span><span><kbd>−</kbd> <kbd>+</kbd></span></div>
+       </div>
+     </div>
+     <div id="mesh" hidden>
+       <div class="face-nav"><b>Triangle</b><button id="prev" aria-label="Previous triangle">[left]</button><input type="number" id="idx" min="1" step="1" aria-label="Triangle number" value="1"><span id="total"></span><button id="next" aria-label="Next triangle">[right]</button></div>
+       <div id="grid"></div>
+       <label class="check"><input type="checkbox" id="weld" checked>Move shared vertices together</label>
+       <label class="paint"><b>Material</b><select id="paint"></select></label>
+       <div class="minitools"><button id="flip">Flip face</button><button id="undo">Undo</button><button id="restore">Restore</button></div>
+       <div id="editor-status" role="status" hidden></div>
+       <p class="note">Change a coordinate to reshape the model. The editor recalculates its surface normal. The font lights and draws it.</p>
+     </div>
+     <div class="tail"><button class="plain" id="source">[code] Edit text</button><button class="plain" id="save">[download] .txt</button></div>
+   </aside>
+  </div>
+  <details id="raw">
+   <summary><span>One line of text</span> <span class="amount"><span id="amount"></span> CHARACTERS</span></summary>
+   <div class="inside">
+    <p>Each <b>T</b> starts a triangle. The first nine numbers give the <b>X</b>, <b>Y</b> and <b>Z</b> of its three corners. A value of <b>128</b> means zero. <b>IJK</b> sets its lighting normal. <b>C</b> picks a material. Change a value or paste an entire line.</p>
+    <textarea id="stream" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no" aria-label="Editable text for Facet.ttf"></textarea>
+    <div id="error" role="alert" hidden></div>
+    <div class="row"><button class="solid" id="apply">Apply text</button><button class="plain" id="revert">Revert draft</button><button class="plain" id="copy">[copy] Copy</button><button class="plain" id="obj">[download] Export OBJ</button></div>
+   </div>
+  </details>
+  <details id="how">
+   <summary><span>How it works</span><span class="amount">384 × 216</span></summary>
+   <div class="inside explain">
+     <article><code>01 / CONTROLS</code><h3>Letters move the camera.</h3><p>Each line starts with <b>x</b>. The lowercase commands set the view. A spin adds 256 tiny yaw steps. CSS advances a counter, using the font’s stylistic sets or its <b>PLAY</b> axis to read them one at a time.</p></article>
+     <article><code>02 / MATH</code><h3>Glyphs do the arithmetic.</h3><p>The font reads triples of digits into invisible number glyphs. OpenType substitution rules rotate the vertices and divide by depth. They also rotate each face’s normal to calculate a shade.</p></article>
+     <article><code>03 / DRAWING</code><h3>The picture is type.</h3><p>The font hides back faces, sorts the rest from far to near, and finds the ends of each horizontal strip. Positioning rules put colored glyphs there. Try <b>Edges</b> or <b>Spans</b> to inspect the result.</p></article>
+     <p class="whole"><b>Try your own model.</b> Import a local Wavefront OBJ with up to 96 triangles. Faces should wind outward. Convex polygons are split into triangles. Textures are ignored. The editor centers and scales vertices once. All files stay on this device.</p>
+     <p class="whole"><b>Limits.</b> Coordinates use fixed precision. Faces are sorted by average depth, so intersecting surfaces can overlap incorrectly. Tiny facets can disappear. Use a recent desktop Chrome or Edge with font features enabled.</p>
+     <p class="whole"><b>Verify it.</b> Export script-free HTML and open it offline with JavaScript disabled. The file embeds the identical font, one line of text and CSS. Select Letters to inspect that line directly.</p>
+   </div>
+  </details>
+  <noscript>Open Facet-noJS.html for the standalone CSS demonstration.</noscript>
+</main>
+<footer><span>GLYPH ARCADE / FACET</span><span>MAX BRIDGLAND</span></footer>
+<dialog id="files"><h3>Import a mesh</h3><p>Choose a Wavefront OBJ with up to 96 triangles, or a .txt file saved from Facet. The file stays on this device.</p><div id="import-error" role="alert" hidden></div><div class="row"><button id="browse" class="solid">[upload] Choose file</button><button id="close" class="plain">Close</button></div></dialog>
+<div class="toast" id="message" role="status" hidden></div>
+<script type="module">
+SOURCECODE
+</script>
+<!-- NOTICES -->
+</body></html>

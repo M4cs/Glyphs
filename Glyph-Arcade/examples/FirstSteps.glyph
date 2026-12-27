@@ -1,0 +1,89 @@
+{
+  "title": "First Steps",
+  "width": 128,
+  "height": 80,
+  "start": "x",
+  "genre": "Starter",
+  "description": "Guide the pilot to the star. Each move is a single letter.",
+  "keys": {
+    "w": "Up",
+    "a": "Left",
+    "s": "Down",
+    "d": "Right"
+  },
+  "rate": 5,
+  "demo": "xdddwwwwwwddddddd",
+  "palette": {
+    "b": "#3e3967",
+    "y": "#ffb454",
+    "h": "#fffbe0",
+    "t": "#67ffe0",
+    "d": "#112234",
+    "v": "#957af3"
+  },
+  "sprites": {
+    "pilot": [
+      "..hhhh..",
+      ".hhhhhh.",
+      "hhdddddh",
+      "hhdtddth",
+      ".hdddddh",
+      ".yyyyyy.",
+      ".hhttth.",
+      ".hh..hh."
+    ],
+    "star": [
+      "...y....",
+      "...yy...",
+      "y.yhhy.y",
+      "yyhhhyyy",
+      ".yhhhyy.",
+      "..yyhy..",
+      ".yy..yy.",
+      ".y....y."
+    ],
+    "brick": [
+      "vvvvvvvv",
+      "bbbbbb.b",
+      "bbbbbb.b",
+      "bbbbbb.b",
+      "........",
+      "bbb.bbbb",
+      "bbb.bbbb",
+      "........"
+    ],
+    "tile": [
+      "........",
+      "........",
+      "........",
+      "...b....",
+      "........",
+      "........",
+      "........",
+      "........"
+    ]
+  },
+  "maps": {
+    "sky": {
+      "tw": 8,
+      "th": 8,
+      "solid": "#",
+      "tiles": {
+        "-": "tile",
+        "#": "brick",
+        "P": "tile",
+        "E": "tile"
+      },
+      "rows": [
+        "-----------E--",
+        "--##--###-----",
+        "---#------##--",
+        "---#---#------",
+        "-------#------",
+        "-###----------",
+        "-P--------##--"
+      ]
+    }
+  },
+  "code": "// A complete tiny game. Try moving E in the map.\nconst goal = find(sky, 'E')\nvar hero: 0..97 = find(sky, 'P')\nvar moves: 0..99 = 0\n\ntick {\n  if (hero != goal) {\n    hero = walk(sky, hero, key)\n    moves += 1\n  }\n}\n\nfn at(pic, pos) {\n  sprite(pic, 8 + col(sky,pos)*8, 18 + row(sky,pos)*8)\n}\n\ndraw {\n  rect(0,0,128,80,\"#121328\")\n  map(sky,8,18)\n  at(star,goal)\n  at(pilot,hero)\n  number(moves,2,108,6,\"#ffb454\")\n  if (hero == goal) {\n    text(\"YOU WIN!\",8,6,\"#67ffe0\")\n  } else {\n    text(\"REACH THE STAR\",8,6,\"#fffbe0\")\n  }\n}"
+}

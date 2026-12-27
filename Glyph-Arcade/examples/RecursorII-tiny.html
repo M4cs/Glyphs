@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Recursor II</title>
+<style>
+@font-face { font-family: Game; src: url(RecursorII.ttf) }
+body { background:#171715; color:linen; width:768px; margin:60px auto; font:18px system-ui }
+input { margin-left:24px; accent-color:coral }
+pre {
+  margin:20px 0; height:432px; overflow:hidden;
+  font:432px/1 Game;
+  animation: play 38s steps(1140) both paused;
+}
+@keyframes play {
+  from { font-variation-settings:"PLAY" 0 }
+  to   { font-variation-settings:"PLAY" 1140 }
+}
+#play:checked ~ pre { animation-play-state:running }
+#raw:checked ~ pre { font:19px/1.2 monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+pre:focus { animation:none }
+</style>
+<b>Recursor II.ttf</b><input id="play" type="checkbox"><label for="play">Play</label>
+<input id="raw" type="checkbox"><label for="raw">Letters</label>
+<pre contenteditable="plaintext-only" spellcheck="false">xttwwtwtwwtwdwtdftwtwtwftwtttaafttttwtwwtwwtddddddddddddddddddddddddddddddddwtwtwtwtwtwtwtwtwtwtaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawtwwtwwtwwtwwtwdfwtwwtwwttttttttttttrttttttttttaaftttttdftttttwtwwtwwtaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawtwtwtwtwtwtwtwtwtwtddddddddddddddddddddddddddddddddwtwwtwwtwaftwwtwtfwtwtwtddftttttttawtwwwtttttttttttttttttttttttttttttttttttttdtdttfttdtttttttttttttttttataaaaaatattattattattattatdtttattttttttttttttdttdddddddttdttddtdttddddtttttdtttttttttttttaaaaaafaaaattattttttttttttttttttttdtttttdttttdddddddttttttattattattattattattattaaaaattttttttttttttttttttttdttdttddddddddddddddtdtttttdfttttttttttattwwwwwwwwwwwaaaaaaattttttdtttttdtttttdtttttttttttttttttttttttttttttttttttttttettttttttetttttdetttttdftttttfttttttttdetttttetttttsftttttttfttttttttaetttttaetttttatttttftttttsettttttttdftttttdetttttdetttttettttttttttttttrtttttttttttttttttttttttttttttfttttttttttttttttttttfttttttttttttttttttttfttttttttttttttttttttfttttttttttttttrtttttfttttttttttttttttttttfttttttttttttttttttttftttttttttttrttttttttfttttttttttttttttttttfttttttttttttttttttttftttttttttttttttttttttttttttttttttetttttttttttttttttttttttttttttttttttttttttttttttt</pre>

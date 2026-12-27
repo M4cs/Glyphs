@@ -1,0 +1,397 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 364px);
+  gap: clamp(16px, 2vw, 30px);
+  margin: 0 0 28px;
+  align-items: stretch;
+}
+.left {
+  min-width: 0;
+}
+.render {
+  font-family: Slipstream;
+  right: auto;
+  width: max-content;
+  overflow: visible;
+  height: 100%;
+  font-variation-settings: normal;
+}
+.letters .render {
+  width: 100%;
+  height: 100%;
+}
+.stage {
+  cursor: default;
+  touch-action: pan-y;
+}
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  margin: 0 12px;
+}
+.timeline input {
+  flex: 1;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--accent);
+  min-width: 0;
+}
+.timeline code {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #d2e3f5;
+}
+#play-name {
+  font-weight: 600;
+}
+.undertape,
+.undertape > div,
+.status,
+.options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.undertape {
+  margin-top: 18px;
+}
+.undertape code {
+  color: var(--muted);
+  font-size: 11px;
+}
+.undertape .seg {
+  background: #e2e1d9;
+}
+.undertape .seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.undertape .seg button:not([aria-pressed='true']):hover {
+  background: #f4f3ed;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid #c6c4b9;
+  background: var(--cream);
+  padding: clamp(16px, 1.7vw, 26px);
+  gap: 15px;
+}
+.status h2 {
+  font-size: 28px;
+  letter-spacing: -0.055em;
+}
+.status code {
+  font-size: 11px;
+  background: #e2e7f6;
+  color: #253562;
+  padding: 6px 8px;
+  border-radius: 5px;
+}
+.status code[data-state='live'] {
+  background: #c6f5dd;
+  color: #19532a;
+}
+.status code[data-state='end'] {
+  background: #ffdbc9;
+  color: #8b280a;
+}
+aside p {
+  font-size: 15px;
+  line-height: 1.42;
+  color: #504e47;
+  margin: 0;
+}
+aside .keys {
+  font-size: 13px;
+}
+aside .keys b {
+  color: var(--ink);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 8px;
+}
+.pair button {
+  padding: 0 8px;
+  min-height: 42px;
+}
+.pair.last {
+  grid-template-columns: 1fr 1fr;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+.pair.last button {
+  min-height: 37px;
+  font-size: 13px;
+}
+#pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  padding: 12px;
+  border-radius: 11px;
+  background: #efeee7;
+  flex: 1;
+  touch-action: none;
+  user-select: none;
+}
+#pad button {
+  font-family: 'Segoe UI Symbol', sans-serif;
+  font-size: 23px;
+  font-weight: 500;
+  touch-action: none;
+  user-select: none;
+  min-height: 42px;
+  border: 1px solid #d3d2c9;
+  border-bottom: 3px solid #c8c7be;
+  border-radius: 8px;
+  background: var(--cream);
+  -webkit-touch-callout: none;
+}
+#pad button[data-key='b'] {
+  background: #dfe6ef;
+  border-color: #cbd2df;
+}
+#pad button:hover {
+  background: #f4e5d6;
+}
+#pad button:active,
+#pad button.pressed {
+  background: var(--accent);
+  border-color: #b83516;
+  transform: translateY(1px);
+}
+.options {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.options label {
+  cursor: pointer;
+}
+select,
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.options select {
+  font: 500 14px/1.2 var(--mono);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f7f6f0;
+  padding: 5px 7px;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+#stream {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 205px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--stage);
+  color: var(--green);
+  font: 400 15px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+@media (max-width: 1180px) {
+  aside {
+    padding: 16px;
+    gap: 11px;
+  }
+  .pair button {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .timeline {
+    margin: 0 3px;
+    gap: 8px;
+  }
+  .timeline code {
+    font-size: 11px;
+  }
+  aside p {
+    font-size: 14px;
+  }
+  #pad {
+    padding: 9px;
+    gap: 5px;
+  }
+  #pad button {
+    min-height: 36px;
+    font-size: 20px;
+  }
+  .options {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .pair.last {
+    padding-top: 11px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 284px;
+  }
+  .status h2 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 1070px) {
+  #letters span,
+  .intro p {
+    display: none;
+  }
+  .undertape code {
+    display: none;
+  }
+  .intro h1 {
+    font-size: 47px;
+  }
+}
+@media (max-width: 940px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  .undertape {
+    margin-top: 10px;
+  }
+  #pad {
+    grid-column: 2;
+    grid-row: 1/5;
+  }
+  .options {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .options label {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .pair.last {
+    border: 0;
+    padding: 0;
+  }
+  .keys {
+    align-self: center;
+  }
+}
+@media (max-width: 680px) {
+  aside {
+    display: flex;
+    padding: 15px;
+  }
+  #pad {
+    padding: 8px;
+  }
+  #pad button {
+    min-height: 39px;
+  }
+  .timeline code {
+    display: none;
+  }
+  .pair.last {
+    margin: 0;
+  }
+  .options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+  }
+  .options label {
+    gap: 6px;
+  }
+  .options select {
+    padding: 4px;
+  }
+  .status h2 {
+    font-size: 23px;
+  }
+  .undertape button {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 0 9px;
+  }
+  .seg button {
+    min-height: 27px;
+    min-width: 36px;
+  }
+  .intro h1 {
+    font-size: clamp(37px, 10vw, 47px);
+  }
+  .intro {
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  .timeline {
+    margin: 0 6px;
+  }
+  .intro .right button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .mast #ttf {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .mast .right {
+    gap: 6px;
+  }
+}
+@media (max-width: 390px) {
+  .intro .right button {
+    padding: 0 6px;
+  }
+  .intro .right {
+    gap: 6px;
+  }
+  .undertape {
+    gap: 6px;
+  }
+  .undertape button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .mast .brand {
+    font-size: 16px;
+  }
+  .mast .brand svg {
+    width: 22px;
+  }
+  .mast {
+    gap: 4px;
+  }
+  .mast #ttf {
+    font-size: 10px;
+    padding: 0 6px;
+  }
+  .mast .link {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .options {
+    font-size: 12px;
+  }
+}

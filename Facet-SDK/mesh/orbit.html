@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="description" content="Type one word to build a moving 3D sculpture inside Orbit.ttf. Export an interactive page with no scripts.">
+<meta name="author" content="Max Bridgland">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Orbit.ttf · A word in 3D / Glyph Arcade</title>
+@@META@@
+<style id="face">@font-face{font-family:Orbit;src:url("@@FACE@@") format("truetype");font-display:block}</style>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header class="mast">
+ @@MARK@@
+ <div class="right"><a class="link quiet" href="#how">How it works</a>@@CROSS@@<button id="download" class="solid">@@DOWN@@ Orbit.ttf</button></div>
+</header>
+<main>
+ <section class="intro">
+  <div><h1>Orbit<span>.ttf</span></h1><p>A word in three dimensions.</p></div>
+  <div class="right"><button id="copy" class="plain">@@COPY@@ @@COPYNAME@@</button><button id="save" class="plain">@@FILE@@ Export script-free HTML</button></div>
+ </section>
+ <section class="workspace">
+  <div class="left">
+   <div class="player" id="player">
+    <figure class="stage" id="stage" tabindex="0" role="group" aria-label="Drag to scrub. Space pauses playback. Left and right step through the animation.">
+      <pre class="render" id="display" translate="no" spellcheck="false" aria-label="Text rendered in Orbit.ttf">MAX</pre>
+      <div id="blank" hidden>Type a word to begin</div>
+      <span id="hint" role="status" hidden></span>
+    </figure>
+    <div class="transport">
+     <div class="cluster">
+       <button id="play" class="orange" aria-pressed="true"><span class="on">@@PAUSE@@ Pause</span><span class="off">@@PLAY@@ Play</span></button>
+       <button id="reset" title="First pose" aria-label="First pose">@@RESET@@</button>
+     </div>
+     <div class="timeline">
+       <input type="range" id="scrub" min="0" max="255" step="1" value="0" aria-label="Animation step"><code id="counter">000 / 255</code>
+     </div>
+     <div class="cluster">
+       <button id="letters" aria-pressed="false" aria-label="Show letters">@@CODE@@ <span>Letters</span></button>
+       <button id="full" title="Full screen" aria-label="Full screen">@@FULL@@</button>
+     </div>
+    </div>
+   </div>
+   <div class="below"><span>@@MOVE@@ Drag to scrub</span><span><kbd>Space</kbd> Play / pause</span><span><kbd>←</kbd><kbd>→</kbd> Step</span></div>
+  </div>
+  <aside>
+    <section class="word">
+     <div class="pair"><label for="word">Your word</label><code id="count">3 / 8</code></div>
+     <input id="word" value="MAX" maxlength="8" spellcheck="false" translate="no" autocomplete="off" autocapitalize="characters" aria-describedby="allowed">
+     <p id="allowed">Letters, numbers or <code>. ! ? + - #</code></p>
+    </section>
+    <section class="controls">
+      <div class="pair"><h2>Motion</h2><code id="motion"></code></div>
+      <div class="forms">@@FORMS@@</div>
+    </section>
+    <section class="controls">
+      <div class="pair"><h2>Palette</h2><code id="tone"></code></div>
+      <div class="swatches">@@TONES@@</div>
+    </section>
+  </aside>
+ </section>
+ <noscript><p>The sculpture above is the word MAX in Orbit.ttf. Open <a href="@@PROOF@@">the script-free player</a> to edit the word and play the animation.</p></noscript>
+ <details id="how">
+   <summary>How can a word do that? <span class="amount">INSIDE ORBIT</span></summary>
+   <div class="inside explain">
+     <article><h3>01 &nbsp; Type</h3><p>Every letter starts as dots on a 5 × 7 grid. The typeface makes three layers of each dot. For example, <b>MAX</b> gives you 147 points. Toggle <b>Letters</b> to inspect the exact input.</p></article>
+     <article><h3>02 &nbsp; Position</h3><p>Each point sits between two invisible glyphs. One describes its column. The other describes the row and depth. The font adds both offsets, using the same kind of positioning rules that normally adjust letter spacing.</p></article>
+     <article><h3>03 &nbsp; Move</h3><p>The clock changes which rules are active. The font stores the motion of the separate parts. It combines them for your word as you type. Its round outlines and four palettes color the result.</p></article>
+     <p class="whole">The camera uses orthographic projection. Its motion paths are predefined, and overlaid points can draw out of depth order. To edit individual triangles and the camera, open the Facet lab.</p>
+   </div>
+ </details>
+ <details>
+    <summary>Take your word with you <span class="amount">EXPORT</span></summary>
+    <div class="inside">
+      <p><b>Export script-free HTML</b> saves the current word, motion, palette and font in one file. Open it offline with JavaScript disabled. The CSS clock moves through 256 positions on the font’s <code>PLAY</code> axis.</p>
+      <p>Use the <b>Orbit.ttf</b> button for the raw typeface. Applications need color glyphs, contextual shaping, kerning and support for custom variable axes to show the full effect. Desktop Chrome and Edge are the best-tested viewers.</p>
+    </div>
+ </details>
+</main>
+<footer><a href="@@PROOF@@">Open the script-free proof ↗</a><span>MAX BRIDGLAND</span></footer>
+<div class="toast" role="status" hidden></div>
+<script type="module">@@SCRIPT@@</script>
+<!-- @@NOTICES@@ -->
+</body></html>

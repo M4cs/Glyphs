@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slipstream.ttf • A flight in a font / Glyph Arcade</title>
+<style id="face">@font-face{font-family:Slipstream;src:url("FONTFILE") format("truetype")}</style>
+<style>BASESTYLE</style>
+</head>
+<body>
+<header class="mast">
+ BRANDMARK
+ <div class="right"><a class="quiet link" href="#how">How to fly</a>ARCADELINK<button class="solid" id="ttf">[download] Slipstream.ttf</button></div>
+</header>
+<main>
+ <div class="intro">
+  <div><h1>Slipstream<span>.ttf</span></h1><p>A 12-gate race inside a font.</p></div>
+  <div class="right"><button class="plain" id="proof">[file] Export script-free HTML</button><button class="plain" id="save">[download] Save text</button></div>
+ </div>
+ <div class="workspace">
+  <div class="left">
+   <section class="player" id="player" aria-label="Flight player">
+    <div class="stage" id="stage" role="group" tabindex="0" aria-label="Use the arrows or WASD to steer. Space pauses the flight.">
+      <pre class="render" id="display" translate="no" spellcheck="false" aria-label="Live flight in Slipstream.ttf"></pre>
+      <div id="hint" role="status" hidden></div>
+    </div>
+    <div class="transport">
+     <div class="cluster">
+      <button id="play" class="orange"><span class="on">[pause] Pause</span><span class="off">[play] <b id="play-name">Play</b></span></button>
+      <button id="reset" title="Restart flight (R)" aria-label="Restart flight">[reset]</button>
+     </div>
+     <div class="timeline"><input type="range" id="scrub" value="0" min="0" max="384" step="1" aria-label="Flight step"><code id="frames">000 / 384</code></div>
+     <div class="cluster">
+      <button id="letters" aria-pressed="false" title="Show the characters (T)" aria-label="Show letters">[code] <span>Letters</span></button>
+      <button id="full" title="Fullscreen (F)" aria-label="Fullscreen">[full]</button>
+     </div>
+    </div>
+   </section>
+   <div class="undertape">
+    <div><code>DRAWING MODE</code><div class="seg" id="mode" role="group" aria-label="Rendering mode"><button data-mode="0" aria-pressed="true">Lit</button><button data-mode="1" aria-pressed="false">Edges</button><button data-mode="2" aria-pressed="false">Spans</button></div></div>
+    <button class="plain" id="source">[code] Edit flight</button>
+   </div>
+  </div>
+  <aside>
+    <div class="status"><h2>Flight deck</h2> <code id="status" aria-live="polite">DEMO</code></div>
+    <p id="guide">Line up the cyan crosshair with the gold box. Stay inside as each gate turns green.</p>
+    <div class="row pair">
+      <button class="orange" id="fly">[plane] Start flight</button>
+      <button class="plain" id="take">Take over</button>
+    </div>
+    <div id="pad" role="group" aria-label="Steer the aircraft">
+     <button data-key="q" aria-label="Up left">↖</button><button data-key="w" aria-label="Up">↑</button><button data-key="e" aria-label="Up right">↗</button>
+     <button data-key="a" aria-label="Left">←</button><button data-key="b" aria-label="Coast">◎</button><button data-key="d" aria-label="Right">→</button>
+     <button data-key="z" aria-label="Down left">↙</button><button data-key="s" aria-label="Down">↓</button><button data-key="c" aria-label="Down right">↘</button>
+    </div>
+    <p class="keys">Hold a direction, use <b>WASD</b> or the <b>arrow keys</b>. Space pauses. R restarts.</p>
+    <div class="options">
+      <label>Flight speed<select id="pace" aria-label="Flight speed"><option value="16">1×</option><option value="12">0.75×</option><option value="8">0.5×</option><option value="4">0.25×</option></select></label>
+      <label>Step by step<input type="checkbox" id="step"></label>
+    </div>
+    <div class="row pair last"><button class="plain" id="demo">[play] Demo</button><button class="plain" id="mine" disabled>My replay</button></div>
+  </aside>
+ </div>
+ <details id="raw">
+  <summary><span>One line of text</span><span class="amount" id="length"></span></summary>
+  <div class="inside">
+   <p>Every flight is an <b>x</b>, up to 384 moves, then the 3D course. Edit the moves or paste a saved flight. The player keeps the course attached. Try replacing the moves with 160 <b>b</b> characters to see where coasting takes you.</p>
+   <textarea id="stream" autocapitalize="off" autocomplete="off" spellcheck="false" translate="no" aria-label="Flight text"></textarea>
+   <div id="error" role="alert" hidden></div>
+   <div class="row"><button class="solid" id="apply">[play] Play edit</button><button class="plain" id="revert">Revert draft</button><button class="plain" id="coast">Try coasting</button><button class="plain" id="copy">[copy] Copy text</button></div>
+  </div>
+ </details>
+ <details id="how">
+   <summary><span>How to fly</span><span class="amount">12 GATES · 3 SHIELDS</span></summary>
+   <div class="inside explain">
+     <article><code>01 / STEER</code><h3>Aim with the top-right radar.</h3><p>Steer the cyan crosshair into the center of the gold box. Gold marks the approaching gate. A smaller turquoise gate shows where you’ll need to go next. You have three shields.</p></article>
+     <article><code>02 / SCORE</code><h3>Hold until the gate changes.</h3><p>A pass scores 300. A perfect pass scores 500. Each miss costs a shield. You can start moving to the next gate as soon as you see your result. A perfect run is 6,000 points.</p></article>
+     <article><code>03 / EXPERIMENT</code><h3>Change the flight.</h3><p>Pause the demo, scrub to any step and choose <b>Take over</b>. Turn on <b>Step by step</b> to advance only when you press a direction or <b>B</b> to coast. Q, E, Z and C fly diagonally.</p></article>
+     <p class="whole"><b>What runs where?</b> The page supplies letters and a clock. The font evaluates the controls and collisions, updates the score, transforms the model vertices, and draws the 3D track, aircraft and gates. The sky and instruments use vector glyphs. The width of the last glyph signals when to stop.</p>
+     <p class="whole"><b>Prove it offline.</b> Export a script-free flight. The file includes the exact font, one line of editable text and a CSS animation that advances the PLAY axis. Use a recent desktop Chrome or Edge.</p>
+   </div>
+ </details>
+ <noscript>Open Slipstream-noJS.html for a script-free flight.</noscript>
+</main>
+<footer><span>GLYPH ARCADE / SLIPSTREAM</span><span>MAX BRIDGLAND</span></footer>
+<div class="toast" id="message" role="status" hidden></div>
+<script type="module">
+SOURCECODE
+</script>
+<!-- NOTICES -->
+</body></html>

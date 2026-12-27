@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="description" content="Try Neuron.ttf, a pixel art diffusion model that runs inside a font. Then play a game or build your own with Max Bridgland’s TrueType game engine.">
+<meta name="author" content="Max Bridgland">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Glyph Arcade · Neuron.ttf and the TrueType game engine</title>
+@@META@@
+<style>@@STYLE@@</style>
+</head>
+<body id="top">
+<a class="skip" href="#neuron">Skip to the experiments</a>
+<header class="mast">
+ <a class="brand" href="#top" aria-label="Glyph Arcade home">@@BRAND@@<span>Glyph Arcade</span></a>
+ <nav aria-label="Highlights">
+   <a href="@@NEURON@@">Neuron.ttf</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
+ </nav>
+ <a class="link solid" href="#collection">All experiments @@GRID@@</a>
+</header>
+<main>
+ <section class="feature" id="neuron" aria-labelledby="hero-title">
+   <article>
+     <div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
+     <h1 id="hero-title">Neuron<em>.ttf</em></h1>
+     <p class="subtitle">A diffusion model inside a font.</p>
+     <p class="blurb">This picture is a line of text. Replay it to watch the image emerge from noise, or pick a step to see how it changes.</p>
+     <div class="actions">
+       @@EDIT@@
+       <a class="link plain" href="@@PROOF@@">@@CODE@@ Run without JS</a>
+     </div>
+     <dl class="specs">
+       <div><dt>Resolution</dt><dd>@@WIDTH@@ × @@HEIGHT@@</dd></div>
+       <div><dt>Subjects</dt><dd>@@SUBJECTS@@</dd></div>
+       <div><dt>Scenes</dt><dd>@@SCENES@@</dd></div>
+       @@ULTRALINK@@
+     </dl>
+   </article>
+   <div class="specimen" aria-label="Neuron XL sample viewer" role="group">
+     <div class="prompts" translate="no" role="radiogroup" aria-label="Choose a sample prompt" title="Select a prompt with the arrows">
+       <div class="terminal" aria-hidden="true">@@CARET@@</div>
+       @@PROMPTS@@
+     </div>
+     <figure class="field">
+       <div class="loading" aria-hidden="true"><span>Loading Neuron XL · @@FONTSIZE@@ MB</span><small>If the font does not appear, try desktop Chrome or Edge.</small></div>
+       @@NEURONTEXT@@
+     </figure>
+     <div class="transportline@@COMPACT@@">
+       <div class="playback" role="radiogroup" aria-label="Play in realtime or choose a diffusion step">
+         <label class="play-all"><input type="radio" name="time" id="realtime" aria-label="Play in realtime"><span>@@PLAY@@<span>Replay</span></span></label>
+         <label for="pass@@STEPS@@" class="stop-all" title="Stop playback and show final image">@@STOP@@<span>Stop</span></label>
+         @@STEPBTNS@@
+       </div>
+       <label class="togglesrc" title="Show the prompt and noise as plain text"><input type="checkbox" id="raw" aria-label="Toggle raw text"><span class="on">@@CODE@@ <span>Text</span></span><span class="off">@@PIC@@ <span>Art</span></span></label>
+     </div>
+   </div>
+ </section>
+ @@WALL@@
+ <section id="engine" aria-labelledby="engine-title">
+   <article>
+     <div class="byline"><i aria-hidden="true"></i> Glyph Studio</div>
+     <h2 id="engine-title">The <em>.ttf</em> game engine</h2>
+     <p class="blurb">Every turn in this flight is a character. Play Slipstream, then open Studio to build, test and compile a game of your own.</p>
+     <div class="actions"><a href="@@STUDIO@@" class="link solid">@@CODE@@ Open Studio</a><a class="link plain" href="@@FLIGHT@@">@@PLAY@@ Play Slipstream</a></div>
+     <a class="textlink" href="@@FILM@@">Watch the playable trailer @@ARROW@@</a>
+   </article>
+   <div class="sample">
+     <figure>
+       <pre class="render" translate="no" spellcheck="false" aria-label="Slipstream, a flight rendered in its own font">@@FLIGHTLINE@@</pre>
+     </figure>
+     <div class="bar">
+       <label class="pause" title="Play or pause"><input type="checkbox" id="flightplay" aria-label="Play or pause the flight"><span class="on">@@PLAY@@</span><span class="off">@@PAUSE@@</span></label>
+       <code>Slipstream.ttf</code>
+       <span class="pulse"></span>
+       <label class="toggle"><input type="checkbox" id="reveal" aria-label="Toggle the flight text"><span class="on">@@CODE@@ Show letters</span><span class="off">@@PLANE@@ Show flight</span></label>
+     </div>
+   </div>
+ </section>
+ <section id="collection" aria-labelledby="gallery-title">
+   <div class="titleline">
+     <h2 id="gallery-title">Experiments<sup>@@COUNT@@</sup></h2>
+     <div class="pills" role="radiogroup" aria-label="Filter experiments">
+       <label><input type="radio" name="view" id="all" checked>All</label>
+       <label><input type="radio" name="view" id="games">Games</label>
+       <label><input type="radio" name="view" id="labs">Labs</label>
+       <label><input type="radio" name="view" id="films">Films</label>
+     </div>
+   </div>
+   <div class="gallery">@@CARDS@@</div>
+ </section>
+ <section class="explain" id="inside" aria-labelledby="how">
+   <div class="primer"><div class="byline"><i aria-hidden="true"></i> OpenType</div><h2 id="how">How it works</h2>@@LANGUAGES@@</div>
+   <div>
+     <p>A font can join two letters, like <i>f</i> and <i>i</i>, into one shape. These fonts chain thousands of rules together. Each new shape can change what happens next.</p>
+     <h3>From noise to pixels</h3>
+     <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. The font uses learned weights and nearby pixels to update the image over @@STEPS@@ steps. The browser draws each pixel as a colored square.</p>
+     <p>@@COMPOSE@@ Neuron’s vocabulary is fixed. Some words point to the same subject. The font can guess or skip unfamiliar words.</p>
+     @@CAMERA@@
+     <div class="links"><a href="@@PROOF@@">Inspect Neuron XL @@ARROW@@</a>@@ULTRAPROOF@@<a href="@@CLASSIC@@">Try the original Neuron @@ARROW@@</a></div>
+     <h3>From keys to games</h3>
+     <p>In Slipstream and Facet, the text supplies the corners of 3D triangles. Font rules rotate them and calculate the width of each row. Earlier games like Recursor II combine hand-built scenes and sprites.</p>
+     <p>This whole page works with JavaScript disabled. CSS controls playback. The full apps handle input and exports. For best results, use desktop Chrome or Edge.</p>
+     <div class="links">
+       <a href="@@ORBITCSS@@">Type a sculpture @@ARROW@@</a>
+       <a href="@@FLIGHTCSS@@">Fly without scripts @@ARROW@@</a>
+       <a href="@@FACETCSS@@">Rotate a model @@ARROW@@</a>
+       <a href="@@SOURCE@@" download>3D source @@DOWN@@</a>
+     </div>
+   </div>
+ </section>
+</main>
+<footer><a href="#top">Glyph Arcade ↑</a><a href="https://maxbridgland.com/">Max Bridgland ↗</a></footer>
+<!-- @@NOTICES@@ -->
+</body>
+</html>

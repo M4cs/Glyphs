@@ -1,0 +1,28 @@
+{
+  "name": "glyph-arcade",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "site": "node build.mjs",
+    "compile": "node cli.mjs",
+    "examples": "node examples/expand.mjs",
+    "parts": "node examples/relink.mjs",
+    "check": "node --test tests/axis.test.mjs tests/engine.test.mjs tests/cli.test.mjs tests/tape.test.mjs",
+    "cover": "python studio/covers.py && python studio/card.py",
+    "proof": "node movie2/build.mjs && python movie2/capture.py proof"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/space-grotesk": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.0",
+    "@resvg/resvg-js": "2.6.2",
+    "esbuild": "0.28.2",
+    "harfbuzzjs": "1.6.4",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6"
+  }
+}
