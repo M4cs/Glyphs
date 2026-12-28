@@ -764,7 +764,12 @@ dialog code{color:var(--darkAccent);font-size:14px;overflow-wrap:anywhere}
  .tools{margin-left:auto}
 }
 
-</style>
+
+.live-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+label.live-toggle{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:600 13px/20px system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;margin:0;min-height:28px;color:inherit}
+label.live-toggle input[type=checkbox]{appearance:auto;display:block;position:static;width:16px;height:16px;flex:none;opacity:1;margin:0;padding:0;accent-color:var(--live-accent,#02664e);cursor:pointer}
+label.live-toggle:has(:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+#studio .live-toggle{--live-accent:#dd4323;min-height:27px;margin-top:5px}#studio .live-toggle+.commands{margin-top:6px}</style>
 </head>
 <body>
 <header>
@@ -838,6 +843,7 @@ dialog code{color:var(--darkAccent);font-size:14px;overflow-wrap:anywhere}
      <button type="button" class="smallBtn" id="browse"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14"/></svg> Dictionary</button>
     </div>
     <textarea id="prompt" maxlength="160" spellcheck="false" enterkeyhint="go" autocorrect="off" autocapitalize="sentences" aria-describedby="readout" rows="2" placeholder="Try a rocket on the moon">a blue toad driving a car</textarea>
+    <label class="live-toggle"><input type="checkbox" id="livePreview" checked>Live preview</label>
     <div class="commands">
       <button class="button accent" type="submit" id="generate">Generate <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v10H4m5 5-5-5 5-5"/></svg></button>
       <button class="button outline" type="button" id="surprise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2q3 0 6.5 6t6.5 6h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg> Surprise me</button>
@@ -3682,7 +3688,44 @@ function explain(rec) {
     rec.state.unknown.length || rec.ignored.length || rec.state.unused.length || rec.state.negated
   readout([...rec.changes, summary(rec.state)].join(' · '), !!warning, rec)
 }
-function update(rec, animate = true) {
+function bindLivePreview(fields, renderPreview, pausePreview, message, delay) {
+  const toggle = document.getElementById('livePreview')
+  let pending = 0, composing = false
+  function cancel() {
+    clearTimeout(pending)
+    pending = 0
+  }
+  function schedule(event) {
+    cancel()
+    if (composing || event?.isComposing) return
+    if (!toggle.checked) return message(false)
+    pausePreview()
+    message(true)
+    pending = setTimeout(() => {
+      pending = 0
+      if (toggle.checked && !composing) renderPreview()
+    }, delay)
+  }
+  for (const field of fields) {
+    field.addEventListener('compositionstart', () => { composing = true; cancel() })
+    field.addEventListener('compositionend', event => { composing = false; schedule(event) })
+    field.addEventListener('input', schedule)
+  }
+  toggle.addEventListener('change', schedule)
+  window.addEventListener('pagehide', cancel)
+  return cancel
+}
+// A preview changes the one live text run. Escape still restores the
+// last explicitly accepted line, including a custom seed and noise.
+let accepted
+const cancelPreview = bindLivePreview([prompt, seed], () => {
+  if (!current) return
+  if (!seed.value.trim()) return readout('Enter a seed from 0000 to 9999.', true)
+  const next = parsePrompt(prompt.value.trim(), current.noise, seed.value.trim(), false, language.value)
+  update(next, false, true)
+}, () => { if (playing) pause() }, () => {}, cfg.w >= 192 ? 320 : 235)
+function update(rec, animate = true, preview = false) {
+  cancelPreview()
   if (rec.error) {
     if (rec.state) showWords(rec.state, true)
     readout(rec.error, true, rec)
@@ -3695,13 +3738,16 @@ function update(rec, animate = true) {
   $('shuffle').title = 'Shuffle example prompts using seed ' + rec.key
   prompt.removeAttribute('aria-invalid')
   seed.removeAttribute('aria-invalid')
-  prompt.value = rec.original
-  seed.value = rec.key
-  language.value = rec.locale
+  if (!preview) {
+    accepted = rec
+    prompt.value = rec.original
+    seed.value = rec.key
+    language.value = rec.locale
+  }
   prompt.lang = rec.locale || 'en'
   explain(rec)
   configure(rec.state)
-  art.textContent = rec.line
+  if (art.textContent !== rec.line) art.textContent = rec.line
   art.setAttribute('aria-label', rec.whole)
   $('rawHint').textContent = rec.line.slice(0, 200) + '…'
   if (!animate) frame(steps)
@@ -3724,6 +3770,9 @@ function submit(value = prompt.value, key = seed.value, noise = current.noise, l
     visible()
   }
 }
+$('livePreview').addEventListener('change', () => {
+  readout($('livePreview').checked ? 'Updating preview…' : 'Live preview is off. Press Enter or Generate to apply edits.')
+})
 $('studio').onsubmit = (e) => {
   e.preventDefault()
   submit()
@@ -3734,6 +3783,8 @@ prompt.onkeydown = (e) => {
     submit()
   }
   if (e.key === 'Escape') {
+    cancelPreview()
+    if (accepted && accepted !== current) return update(accepted, false)
     prompt.value = current.original
     language.value = current.locale
     prompt.lang = current.locale || 'en'
@@ -3750,11 +3801,13 @@ prompt.onbeforeinput = (e) => {
   }
 }
 seed.onkeydown = (e) => {
-  if (e.key === 'Enter') {
+  if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault()
     submit()
   }
   if (e.key === 'Escape') {
+    cancelPreview()
+    if (accepted && accepted !== current) return update(accepted, false)
     seed.value = current.key
     seed.removeAttribute('aria-invalid')
     explain(current)
@@ -3768,7 +3821,7 @@ for (const el of [prompt, seed]) {
     el.removeAttribute('aria-invalid')
     if (el === seed) {
       if (!$('wordPanel').hidden) showWords(draft().info, true)
-      if (!prompt.hasAttribute('aria-invalid')) readout('Press Generate to apply your seed.')
+      if (!prompt.hasAttribute('aria-invalid')) readout($('livePreview').checked ? 'Updating preview…' : 'Press Generate to apply your seed.')
     }
     if (el === prompt) {
       const state = draft().info
@@ -3776,7 +3829,7 @@ for (const el of [prompt, seed]) {
       configure(state)
       readout(
         state.slots.o || state.slots.s
-          ? 'Press Generate to apply your changes.'
+          ? ($('livePreview').checked ? 'Updating preview…' : 'Press Generate to apply your changes.')
           : 'Try a subject, a scene or both.',
       )
     }
@@ -3787,7 +3840,7 @@ language.onchange = () => {
   prompt.lang = locale || 'en'
   const sample = samples[locale]?.[1]
   prompt.placeholder = sample || 'Try a rocket on the moon'
-  prompt.oninput()
+  prompt.dispatchEvent(new Event('input'))
   if (!sample) return
   readout('Adds “' + languages.get(locale) + '” before the prompt. ')
   const example = create('button', 'Try “' + sample + '”', 'suggestion')

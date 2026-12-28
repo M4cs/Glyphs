@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {brand} from './art/brand.mjs'
 import {glyph} from './art/icons.mjs'
 import {transport} from './playhead.mjs'
+import {classicLive} from './classic_live.mjs'
 import {verify} from './verify-fonts.mjs'
 import {modelFolder,labRoot,labFolder} from './paths.mjs'
 import {bitsCSS} from './art/clock.mjs'
@@ -165,7 +166,7 @@ for(const key of baselinePaths){
     const newname='neuron/classic/'+key.split('/').at(-1)
     if(key==='neuron/index.html'){
        const old=string(base+key).replace('href="../#collection"','href="../../#collection"')
-       save(newname,withMeta(old,cards.classic.route,'Neuron Classic · Glyph Arcade',cards.classic.info,'neuron/classic/share.jpg'))
+       save(newname,classicLive(withMeta(old,cards.classic.route,'Neuron Classic · Glyph Arcade',cards.classic.info,'neuron/classic/share.jpg')))
     }else copy(base+key,newname)
  }else copy(base+key,key)
 }

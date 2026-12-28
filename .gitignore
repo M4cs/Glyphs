@@ -33,6 +33,8 @@
 /source/press/qa/*
 !/source/press/qa/browser.py
 !/source/press/qa/latent.py
+!/source/press/qa/live.py
+!/source/press/qa/classic_live.py
 /source/press/diffusion/**/out/*.ttf
 /source/press/diffusion/**/out/*.html
 /Glyph-Arcade/cache/

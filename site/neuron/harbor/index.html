@@ -152,7 +152,12 @@ html body{padding-top:0}
 @media(max-width:710px){.brand .mono{display:inline}.caption{flex-wrap:wrap;gap:6px}.studio~header{padding:15px 0}main{margin:18px 0 27px}.lead{margin-top:8px}h1{font-size:clamp(30px,7vw,38px)}}
 
 .capture{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;user-select:none;pointer-events:none}
-</style>
+
+.live-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+label.live-toggle{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:600 13px/20px system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;margin:0;min-height:28px;color:inherit}
+label.live-toggle input[type=checkbox]{appearance:auto;display:block;position:static;width:16px;height:16px;flex:none;opacity:1;margin:0;padding:0;accent-color:var(--live-accent,#02664e);cursor:pointer}
+label.live-toggle:has(:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+#editor .live-toggle{margin-top:4px;--live-accent:#096664}</style>
 <noscript><style>.controls,form,#copy,nav,.caption .small,#laboratory{display:none}.example{cursor:default}</style></noscript>
 </head>
 <body>
@@ -175,6 +180,7 @@ html body{padding-top:0}
 <div class="promptbar"><label for="prompt">Prompt</label><button id="browse" class="small" type="button" aria-expanded="false" aria-controls="words">Browse subjects ↓</button></div>
 <input id="prompt" required maxlength="128" value="a dog" autocomplete="off" spellcheck="false" autocapitalize="off">
 <div id="words" hidden><button type="button" data-word="0">daisy</button><button type="button" data-word="1">dandelion</button><button type="button" data-word="2">rose</button><button type="button" data-word="3">sunflower</button><button type="button" data-word="4">tulip</button><button type="button" data-word="5">red panda</button><button type="button" data-word="6">cat</button><button type="button" data-word="7">dog</button><button type="button" data-word="8">bird</button><button type="button" data-word="9">butterfly</button><button type="button" data-word="10">train</button><button type="button" data-word="11">car</button><button type="button" data-word="12">airplane</button><button type="button" data-word="13">ship</button><button type="button" data-word="14">waterfall</button><button type="button" data-word="15">mountain</button><button type="button" data-word="16">forest</button><button type="button" data-word="17">beach</button><button type="button" data-word="18">sunset</button></div>
+<label class="live-toggle"><input type="checkbox" id="livePreview" checked>Live preview</label>
 <div class="generate">
 <div><label for="seed">Seed</label><div class="seed"><button type="button" id="prev" aria-label="Previous seed">−</button><input id="seed" type="number" value="13" min="0" max="4294967295" required><button type="button" id="next" aria-label="Next seed">+</button></div></div>
 <button class="primary" type="submit" id="go">Generate ↗</button>
@@ -306,11 +312,43 @@ function show(display){
   screen.scrollTop=0;screen.scrollLeft=0;
 }
 const meta=$('info').textContent;
-function generate(phrase,value){
+function bindLivePreview(fields, renderPreview, pausePreview, message, delay) {
+  const toggle = document.getElementById('livePreview')
+  let pending = 0, composing = false
+  function cancel() {
+    clearTimeout(pending)
+    pending = 0
+  }
+  function schedule(event) {
+    cancel()
+    if (composing || event?.isComposing) return
+    if (!toggle.checked) return message(false)
+    pausePreview()
+    message(true)
+    pending = setTimeout(() => {
+      pending = 0
+      if (toggle.checked && !composing) renderPreview()
+    }, delay)
+  }
+  for (const field of fields) {
+    field.addEventListener('compositionstart', () => { composing = true; cancel() })
+    field.addEventListener('compositionend', event => { composing = false; schedule(event) })
+    field.addEventListener('input', schedule)
+  }
+  toggle.addEventListener('change', schedule)
+  window.addEventListener('pagehide', cancel)
+  return cancel
+}
+const cancelPreview=bindLivePreview([input,seed],()=>generate(input.value,seed.value,true),pause,
+  live=>status(live?'Updating preview…':'Live preview is off. Press Enter or Generate to apply edits.'),235);
+function generate(phrase,value,preview=false){
+  cancelPreview();
+  if(String(value).trim()===''){status('Use a whole seed from 0 to 4294967295.',true);return}
   const p=clean(phrase), n=Number(value);
   if(!explain(p))return;
   if(!Number.isInteger(n)||n<0||n>4294967295){status('Use a whole seed from 0 to 4294967295.',true);return}
-  pause(); current=[p,n]; input.value=p; seed.value=n;
+  pause(); current=[p,n];
+  if(!preview){input.value=p; seed.value=n;}
   const next=p+'|'+tape(n)+'.';
   if(textNode.data!==next)textNode.data=next;
   show(false);step(SPEC.steps);
@@ -319,7 +357,6 @@ function generate(phrase,value){
   for(const [i,el] of examples.entries())el.setAttribute('aria-pressed',String(SPEC.examples[i][0]===p&&SPEC.examples[i][1]===n));
 }
 $('editor').addEventListener('submit',e=>{e.preventDefault();generate(input.value,seed.value)});
-for(const el of [input,seed])el.addEventListener('input',()=>status('Press Generate to apply your changes.'));
 $('prev').onclick=()=>generate(input.value,(Number(seed.value)-1)>>>0);
 $('next').onclick=()=>generate(input.value,(Number(seed.value)+1)>>>0);
 for(const [i,el] of examples.entries())el.onclick=()=>{
@@ -374,6 +411,7 @@ alternate.oninput=()=>{
 };
 $('reload').onclick=()=>refresh(true);
 $('apply').onclick=()=>{
+  cancelPreview();
   const full=$('line').value.trim(), parts=full.split('|'), phrase=parts[0];
   const raw=parts.length===2?parts[1].slice(0,-1):'';
   if(phrase.length>128||clean(phrase)!==phrase||!full.endsWith('.')||raw.length!==2*SPEC.sites+SPEC.prefix||[...raw].some(c=>!SPEC.alphabet.includes(c))){
@@ -385,8 +423,8 @@ $('apply').onclick=()=>{
   screen.setAttribute('aria-label',phrase+' with pasted noise. Select Show text to read this input.');
   examples.forEach(el=>el.setAttribute('aria-pressed','false'));
   show(false);step(SPEC.steps);refresh(false);
-  report.textContent='Using your entire line. Generate will replace the pasted noise with a new seed.';
-  status('Loaded a custom line. Generate uses the number shown for the next seed.');
+  report.textContent='Using your entire line. Editing the prompt or seed replaces this noise.';
+  status('Loaded a custom line. The next preview uses the seed shown.');
 };
 $('browse').onclick=()=>{
   const box=$('words');box.hidden=!box.hidden;
