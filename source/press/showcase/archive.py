@@ -126,13 +126,19 @@ def verify():
         for name,h in v['files'].items():assert sha(checked(prefix+name).read_bytes())==h
         with zipfile.ZipFile(checked(prefix+'Neuron-'+key.title()+'.zip')) as z:
             assert sha(z.read('Neuron-'+key.title()+'.ttf'))==v['ttf']
-            assert set(z.namelist())=={n for n in v['files'] if n.endswith(('.txt','.html'))}|{'README.txt','SHA256SUMS.txt','Neuron-'+key.title()+'.ttf'}
+            thumbs=({'preview.png'}|{f'sample-{i:02d}.png' for i in range(1,19)}) if key=='harbor' else set()
+            assert set(z.namelist())==thumbs|{n for n in v['files'] if n.endswith(('.txt','.html'))}|{'README.txt','SHA256SUMS.txt','Neuron-'+key.title()+'.ttf'}
             for name in v['files']:
-                if name.endswith('.txt'):assert z.read(name)==checked(prefix+name).read_bytes()
+                if name in thumbs or name.endswith('.txt'):assert z.read(name)==checked(prefix+name).read_bytes()
         lines=checked(prefix+'inputs.txt').read_text(encoding='ascii').splitlines()
         assert len(lines)==v['lines']
         sample=checked(prefix+'proof.html').read_text(encoding='utf8')
         page=checked(prefix+'index.html').read_text(encoding='utf8')
+        if key=='harbor':
+            # Only the live editor and the mutually exclusive proof articles need noise tapes.
+            assert sum(page.count(s) for s in lines)==1 and all(sample.count(s)==1 for s in lines)
+            for view in (page,sample):
+                assert sorted(re.findall(r'<img class="capture" src="([^"]+)"[^>]* loading="lazy"',view))==sorted(thumbs)
         assert 'Copy link' in page and lines[0] in page
         assert all(s in sample and re.fullmatch(r'[a-z ]+\|[A-Z2-7]{'+str(v['noise'])+r'}\.',s) for s in lines)
         assert all(key.title()+'.woff2' in s for s in (page,sample))

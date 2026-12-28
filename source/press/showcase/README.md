@@ -6,6 +6,8 @@ Build the static gallery for `glyphs.maxbridgland.com` from the original arcade 
 
 The gallery ships the checked programs from `site/neuron/{harbor,trail}`. The file list and SHA-256 pins are in `art/latent-release.json`. Run `python source/rebuild.py` from the repository root to verify the complete public tree and the original TTFs inside both offline kits. The standalone gallery preview links these two models to the live domain. Their ZIP downloads work independently of the preview. Keep training records, model selection logs, caches and weights outside the release. Preserve the photographer credits, Commons collection attribution, metadata license, Microsoft and WordNet terms whenever replacing a model.
 
+Harbor’s two galleries use 192 × 128 PNG captures from the final native frame. Match each by the full input in `inputs.txt`. The first uses `preview.png` and the rest follow the input order from `sample-01.png` to `sample-18.png`. Include the same files in the offline kit. Keep each gallery free of live font spans so only the selected picture shapes on load. `python source/press/qa/latent.py` checks this in the editor, the script-free proof and both extracted kits.
+
 ## Rebuild the preview
 
 Start in `~/glyphs/source/press` and keep the earlier gallery ZIP at `~/glyphs/outputs/glyphs.maxbridgland.com.zip`. Use a Python interpreter with assertions enabled.

@@ -38,6 +38,32 @@ def match(pg,selector,preview):
  score=sum(snap.getpixel((int(box['x']+(x+.5)*box['width']/192),int(box['y']+(y+.5)*box['height']/128)))==src.getpixel((x,y)) for x,y in grid)/len(grid)
  assert score>.9,(selector,box,score,pg.url)
  return round(score,3)
+def check_gallery(p,editor):
+ # Offscreen or visually hidden font spans can still be expensive. Remove them entirely.
+ card='.example' if editor else '.tile'
+ assert p.locator(card+' .print').count()==0
+ assert p.locator(card+' img.capture[loading=lazy][decoding=async]').count()==19
+ assert p.locator('.print:visible').count()==1
+ if editor:
+  assert p.locator('#left').text_content()==p.locator('#right').text_content()==''
+def check_compare(p):
+ p.locator('#inspect summary').click()
+ p.wait_for_function("()=>document.querySelector('#right').textContent.length>12000")
+ assert p.locator('#left').text_content()==p.locator('#art').text_content()
+ right=p.locator('#right').text_content()
+ p.evaluate("""()=>{
+  window.changes=[0,0];
+  for(const [i,id] of ['left','right'].entries()){
+   new MutationObserver(()=>window.changes[i]++).observe(document.getElementById(id),{childList:true,subtree:true,characterData:true});
+  }
+  const n=document.getElementById('alternate');
+  for(const value of [2,23,237,2371]){n.value=value;n.dispatchEvent(new Event('input'))}
+ }""")
+ p.wait_for_function("()=>window.changes[1]>0")
+ assert p.evaluate('window.changes')==[0,1] and p.locator('#right').text_content()!=right
+ p.locator('#inspect summary').click()
+ p.wait_for_function("()=>!document.querySelector('#right').textContent && !document.querySelector('#left').textContent")
+ check_gallery(p,True)
 def interact(b,origin,k,local_kit=False):
  folder=SITE/'neuron'/k
  base=origin if local_kit else origin+'neuron/'+k+'/'
@@ -45,6 +71,7 @@ def interact(b,origin,k,local_kit=False):
  first=(folder/'inputs.txt').read_text().splitlines()[0]
  p=start(b)
  goto(p,url)
+ if k=='harbor':check_gallery(p,True)
  picture=p.locator('#art')
  assert picture.text_content()==first
  score=match(p,'#art',folder/'preview.png')
@@ -68,6 +95,7 @@ def interact(b,origin,k,local_kit=False):
  end=16 if k=='harbor' else 8
  p.wait_for_function('n=>+document.querySelector("#stage").value===n',arg=end,timeout=23000)
  assert picture.text_content()==second
+ if k=='harbor':check_compare(p)
  if not local_kit:
   p.click('#link');link=p.evaluate('window.testCopy')
   assert link.startswith(url+'#prompt=') and parse_qs(urlsplit(link).fragment)==dict(prompt=[case],seed=[str(seed)]),link[:105]
@@ -89,11 +117,13 @@ def interact(b,origin,k,local_kit=False):
  p.close()
  p=start(b,False)
  goto(p,base+'proof.html')
+ if k=='harbor':check_gallery(p,False)
  assert not p.locator('script').count()
  assert p.locator('article:visible pre').first.text_content()==first
  still=match(p,'article:visible pre',folder/'preview.png')
  p.locator('#pick-'+ref).locator('..').click()
  assert p.locator('article:visible pre').first.text_content()==second
+ if k=='harbor':check_gallery(p,False)
  p.locator('#step-0').locator('..').click();assert p.locator('#step-0').is_checked()
  p.locator('#raw').locator('..').click();assert p.locator('#raw').is_checked()
  assert p.locator('article:visible pre').first.text_content()==second
