@@ -18,6 +18,7 @@
  <nav aria-label="Highlights">
    <a href="@@HARBOR@@">Harbor 85</a><a href="@@TRAIL@@">Trail</a><a href="#xl">XL</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
  </nav>
+ <div class="repo-links"><span>@@CODE@@ GitHub</span> <a href="https://github.com/M4cs/Neuron.ttf">Neuron.ttf @@ARROW@@</a><a href="https://github.com/M4cs/Glyphs">Glyphs @@ARROW@@</a></div>
  <a class="link solid" href="#collection">All experiments @@GRID@@</a>
 </header>
 <main>
@@ -113,7 +114,7 @@
      <h3>Inside Harbor and Trail</h3>
      <p>The Harbor and Trail previews are captures of real font output. Open the editor to see the font run live. The editor adds a sequence of noise characters to your prompt. The font reads that line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
      <p>Harbor 85 recognizes one subject and one optional cue. Its sampler and decoder come from experiments with photos. The new layouts were learned offline from examples made with FLUX.2 [klein] 4B. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
-     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@ORIGINAL@@">Original Harbor 19 @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a></div>
+     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@ORIGINAL@@">Original Harbor 19 @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varphoto">Harbor source @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varplain">Trail proof source @@ARROW@@</a></div>
      <h3>From noise to pixels</h3>
      <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After @@STEPS@@ steps, the noise becomes a picture.</p>
      <p>@@COMPOSE@@ Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>
@@ -128,6 +129,7 @@
        <a href="@@FLIGHTCSS@@">Fly without scripts @@ARROW@@</a>
        <a href="@@FACETCSS@@">Rotate a model @@ARROW@@</a>
        <a href="@@SOURCE@@" download>3D source @@DOWN@@</a>
+       <a href="https://github.com/M4cs/Glyphs/tree/main/Glyph-Arcade">Game engine on GitHub @@ARROW@@</a>
      </div>
    </div>
  </section>

@@ -16,6 +16,11 @@ examples=json.loads((root/'prompts.json').read_bytes())
 meta=json.loads((model/'spec.json').read_bytes())
 sheet=json.loads((root/'art/lines.json').read_bytes()) if meta.get('channels')==2 else None
 source='https://glyphs.maxbridgland.com/'
+neuron_repo='https://github.com/M4cs/Neuron.ttf'
+glyphs_repo='https://github.com/M4cs/Glyphs'
+harbor_code=neuron_repo+'/tree/research/latent/diffusion/varphoto'
+trail_proof=neuron_repo+'/tree/research/latent/diffusion/varplain'
+public_sources={neuron_repo,glyphs_repo,harbor_code,trail_proof,glyphs_repo+'/tree/main/Glyph-Arcade'}
 target=out/'glyphs.maxbridgland.com-staged.zip'
 paths=json.loads((root/'release-paths.json').read_text())
 baseline=json.loads((root/'baseline.json').read_text())
@@ -43,7 +48,8 @@ def verify():
         surl=urlparse(urljoin(source+page,ref))
         if surl.netloc!='glyphs.maxbridgland.com':
             external.add(surl.netloc)
-            assert surl.netloc not in {'file:','127.0.0.1','localhost','github.com'},surl
+            assert surl.netloc not in {'file:','127.0.0.1','localhost'},surl
+            if surl.hostname=='github.com':assert surl.geturl() in public_sources,surl
             return
         dst=unquote(surl.path[1:])
         if dst.endswith('/') or not dst:dst+='index.html'
@@ -70,7 +76,7 @@ def verify():
         file=checked(p)
         if p.endswith('.html'):
             s=file.read_text(encoding='utf-8')
-            assert 'M4cs/Neuron.ttf' not in s and 'file:///' not in s and '<title>' in s,p
+            assert 'file:///' not in s and '<title>' in s,p
             parser=Links();parser.feed(s);parser.close()
             if p.endswith('/proof.html') or p in ['index.html','film/index.html','neuron/harbor/one.html','neuron/harbor-19/one.html']:
                 assert not re.search(r'<(?:canvas|iframe|video|script)[\s>]',s,re.I),p
@@ -174,7 +180,10 @@ def verify():
         assert panel.count('>'+escape(tag+text+' 5218|')+tape+'</pre>')==1
     assert panel.count('class="line"')==(len(sheet['shots']) if sheet else 0)
     assert panel.count('#input=')==sum(expected_lines.values())
-    assert 'github.com/M4cs' not in panel
+    for url in public_sources:
+        assert f'href="{url}"' in panel,url
+    for route,url in [('harbor',harbor_code),('harbor-19',harbor_code),('trail',trail_proof)]:
+        assert f'href="{url}"' in checked(f'neuron/{route}/index.html').read_text(encoding='utf8'),route
     assert '<script' not in panel and '<iframe' not in panel and '<canvas' not in panel
     for edition in models:
         slug,path=edition['slug'],edition['route']

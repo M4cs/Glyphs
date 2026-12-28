@@ -71,7 +71,7 @@ Pick a scene in the live viewer or cycle through the prompts with the arrows.{sw
 
 Neuron XL has a fixed vocabulary. It uses {len(spec['subjects'])-1:,} subject labels and {len(spec['scenes'])-1:,} scene labels in a {w} × {h} image. Its {w*h*spec.get('channels',1):,} noise characters supply the initial states. The model samples {t} reverse steps in the font. {association}The training data uses variations of illustrated objects and procedural settings. Related words may resolve to the same subject. Unfamiliar words can be approximated or dropped.{camera}
 
-The [complete Glyphs project](https://github.com/M4cs/Glyphs) and [Neuron source repository](https://github.com/M4cs/Neuron.ttf) are private. The [Railway service](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3) follows the Glyphs main branch. Its Caddy container serves only the static site. The check script in that repository compares the preview to the tracked release.
+The [complete Glyphs project](https://github.com/M4cs/Glyphs) and [Neuron source repository](https://github.com/M4cs/Neuron.ttf) are public. The [Railway service](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3) follows the Glyphs main branch. Its Caddy container serves only the static site. The check script in that repository compares the preview to the tracked release.
 
 ## Review the actual static package
 

@@ -486,3 +486,14 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
  .harbor-lead .actions .link{font-size:14px}.hb-stats{gap:7px}.hb-stats div+div{padding-left:10px}
  .hb-stats dd{font-size:21px}.next-pair h2,.next-pair #engine h2{font-size:29px}
 }
+
+.repo-links,.repo-links span,.repo-links a{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.repo-links{font-size:15px;letter-spacing:-.025em;font-weight:600;gap:12px}
+.repo-links a{gap:3px;min-height:36px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a6a399}
+.repo-links a:hover{color:#ac3010;text-decoration-color:currentColor}
+.repo-links svg{width:15px;height:15px}
+.repo-links span svg{width:20px;height:20px;color:#e24418}
+@media(min-width:1001px) and (max-width:1420px){.mast nav{gap:20px}.mast nav a:last-child{display:none}}
+@media(min-width:1001px) and (max-width:1200px){.mast nav a:nth-child(n+3){display:none}}
+@media(max-width:840px){.mast{flex-wrap:wrap;row-gap:6px;padding-bottom:5px}.repo-links{order:3;width:100%;justify-content:center;gap:20px}}
+@media(max-width:360px){.repo-links{font-size:14px;gap:13px}}

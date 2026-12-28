@@ -209,7 +209,7 @@ for(const variant of models){
    if(!/^(?:index\.html|proof\.html|MODEL\.woff2|MODEL\.ttf\.gz(?:\.\d+)?|share\.(?:png|jpg)|licenses\.txt)$/.test(file.replace(slug,'MODEL')))throw Error('Review lab release file '+file)
    if(file==='index.html'){
      const root=route==='neuron/'?'./':'../'
-     const nav='<div data-latent-links style="display:flex;justify-content:flex-end;gap:1.1em;flex-wrap:wrap;align-items:center;padding:12px 0 0;font-size:14px"><span>Latent diffusion</span><a href="'+root+'harbor/" style="text-decoration:underline;text-underline-offset:4px">Harbor ↗</a><a href="'+root+'trail/" style="text-decoration:underline;text-underline-offset:4px">Trail ↗</a></div>'
+     const nav='<div data-latent-links style="display:flex;justify-content:flex-end;gap:1.1em;flex-wrap:wrap;align-items:center;padding:12px 0 0;font-size:14px"><span>Latent diffusion</span><a href="'+root+'harbor/" style="text-decoration:underline;text-underline-offset:4px">Harbor ↗</a><a href="'+root+'trail/" style="text-decoration:underline;text-underline-offset:4px">Trail ↗</a><a href="https://github.com/M4cs/Neuron.ttf" style="text-decoration:underline;text-underline-offset:4px">Source on GitHub ↗</a></div>'
      const original=string(here+file).replace(/<div data-latent-links [^\n]*?<\/div>/,'')
      save(route+file,withMeta(original.replace('</header>','</header>'+nav),route,label+' · Glyph Arcade',desc,route+'share.png'))
    }

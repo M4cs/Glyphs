@@ -611,6 +611,17 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
  .hb-stats dd{font-size:21px}.next-pair h2,.next-pair #engine h2{font-size:29px}
 }
 
+.repo-links,.repo-links span,.repo-links a{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.repo-links{font-size:15px;letter-spacing:-.025em;font-weight:600;gap:12px}
+.repo-links a{gap:3px;min-height:36px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a6a399}
+.repo-links a:hover{color:#ac3010;text-decoration-color:currentColor}
+.repo-links svg{width:15px;height:15px}
+.repo-links span svg{width:20px;height:20px;color:#e24418}
+@media(min-width:1001px) and (max-width:1420px){.mast nav{gap:20px}.mast nav a:last-child{display:none}}
+@media(min-width:1001px) and (max-width:1200px){.mast nav a:nth-child(n+3){display:none}}
+@media(max-width:840px){.mast{flex-wrap:wrap;row-gap:6px;padding-bottom:5px}.repo-links{order:3;width:100%;justify-content:center;gap:20px}}
+@media(max-width:360px){.repo-links{font-size:14px;gap:13px}}
+
 .harbor-lead:has(#hb0:checked) .select0{display:flex}
 .harbor-lead:has(#hb1:checked) .select1{display:flex}
 .harbor-lead:has(#hb2:checked) .select2{display:flex}
@@ -739,6 +750,7 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
  <nav aria-label="Highlights">
    <a href="neuron/harbor/">Harbor 85</a><a href="neuron/trail/">Trail</a><a href="#xl">XL</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
  </nav>
+ <div class="repo-links"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> GitHub</span> <a href="https://github.com/M4cs/Neuron.ttf">Neuron.ttf <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://github.com/M4cs/Glyphs">Glyphs <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
  <a class="link solid" href="#collection">All experiments <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z"/></svg></a>
 </header>
 <main>
@@ -1036,7 +1048,7 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
      <h3>Inside Harbor and Trail</h3>
      <p>The Harbor and Trail previews are captures of real font output. Open the editor to see the font run live. The editor adds a sequence of noise characters to your prompt. The font reads that line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
      <p>Harbor 85 recognizes one subject and one optional cue. Its sampler and decoder come from experiments with photos. The new layouts were learned offline from examples made with FLUX.2 [klein] 4B. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
-     <div class="links"><a href="neuron/harbor/one.html">Change a portrait with one letter <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/harbor/proof.html">Harbor without JS <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/harbor-19/">Original Harbor 19 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/trail/proof.html">Trail without JS <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+     <div class="links"><a href="neuron/harbor/one.html">Change a portrait with one letter <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/harbor/proof.html">Harbor without JS <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/harbor-19/">Original Harbor 19 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="neuron/trail/proof.html">Trail without JS <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varphoto">Harbor source <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varplain">Trail proof source <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
      <h3>From noise to pixels</h3>
      <p>Neuron XL reads a prompt, a four-digit seed and 6,912 noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After 16 steps, the noise becomes a picture.</p>
      <p>Combine up to four subjects, including props. <a class="duet" href="neuron/#input=a+blue+toad+playing+sax+and+a+red+panda+on+drums&amp;seed=5218&amp;mode=stepped&amp;step=16">Open the duet</a> and swap the sax for a guitar, or give the drums to a rabbit. Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>
@@ -1051,6 +1063,7 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
        <a href="flight/proof.html">Fly without scripts <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
        <a href="facet/proof.html">Rotate a model <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
        <a href="downloads/Facet-SDK.zip" download>3D source <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+       <a href="https://github.com/M4cs/Glyphs/tree/main/Glyph-Arcade">Game engine on GitHub <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
      </div>
    </div>
  </section>
