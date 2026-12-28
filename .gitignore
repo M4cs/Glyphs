@@ -35,6 +35,7 @@
 !/source/press/qa/latent.py
 !/source/press/qa/live.py
 !/source/press/qa/classic_live.py
+!/source/press/qa/harbor85.py
 /source/press/diffusion/**/out/*.ttf
 /source/press/diffusion/**/out/*.html
 /Glyph-Arcade/cache/

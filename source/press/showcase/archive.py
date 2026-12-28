@@ -30,7 +30,7 @@ def verify():
         p=checked(name)
         # Browser fonts are one file. The Caddy origin accepts them up to GitHub's file limit.
         cap=100 if name.endswith('.woff2') else 25
-        if name in ('neuron/harbor/Neuron-Harbor.zip','neuron/trail/Neuron-Trail.zip'):cap=32
+        if name in ('neuron/harbor/Neuron-Harbor.zip','neuron/harbor-19/Neuron-Harbor.zip','neuron/trail/Neuron-Trail.zip'):cap=32
         assert p.stat().st_size<cap*1024*1024,name
         assert not re.search(r'(^\.|/\.)',name),name
     for old in baseline:
@@ -72,7 +72,7 @@ def verify():
             s=file.read_text(encoding='utf-8')
             assert 'M4cs/Neuron.ttf' not in s and 'file:///' not in s and '<title>' in s,p
             parser=Links();parser.feed(s);parser.close()
-            if p.endswith('/proof.html') or p in ['index.html','film/index.html','neuron/harbor/one.html']:
+            if p.endswith('/proof.html') or p in ['index.html','film/index.html','neuron/harbor/one.html','neuron/harbor-19/one.html']:
                 assert not re.search(r'<(?:canvas|iframe|video|script)[\s>]',s,re.I),p
         if p.endswith('.css'):styles.append((p,file.read_text(encoding='utf-8')))
         if p.endswith('.zip'):
@@ -93,6 +93,11 @@ def verify():
     if sheet:expected_lines.update((first,p,key,'en') for p,key in examples['wall'])
     if models[0]['cameras']:expected_lines.update((first,p,'5218','en') for _,p in examples['camera'])
     if models[0]['multilingual']:expected_lines.update((first,p,'5218',lang) for lang,_,p in examples['languages'])
+    latent=json.loads((root/'art/latent-release.json').read_bytes())
+    # The stage and the action button open the identical prompt and seed.
+    picks=latent['harbor']['picks']
+    expected_harbor=Counter({(r['prompt'],str(r['seed'])):2 for r in picks[:6]})
+    harbor=Counter()
     reviewed=Counter()
     for page,dst,fragment in frags:
         if fragment=='main' and 'app' in ids.get(dst,set()):continue
@@ -106,7 +111,14 @@ def verify():
             assert all(len(v)==1 for v in q.values())
             reviewed[line]+=1
             continue
+        if dst=='neuron/harbor/index.html' and fragment.startswith('v=85&'):
+            q=parse_qs(fragment,strict_parsing=True)
+            assert page=='index.html' and q['v']==['85'] and set(q)=={'v','prompt','seed'}
+            assert all(len(v)==1 for v in q.values())
+            harbor[q['prompt'][0],q['seed'][0]]+=1
+            continue
         if fragment not in ids.get(dst,set()):missing.append((page,dst+'#'+fragment[:100]))
+    assert harbor==expected_harbor,expected_harbor-harbor
     assert reviewed==expected_lines,expected_lines-reviewed
     entries=[]
     for tag in ET.parse(site/'sitemap.xml').getroot():
@@ -116,18 +128,18 @@ def verify():
         entries.append(link)
         htmlfile=link[len(source):]+'index.html'
         assert canon.get(htmlfile)==[link],(htmlfile,str(canon.get(htmlfile))[:130])
-    assert len(entries)==len(set(entries))==27+len(models)
-    latent=json.loads((root/'art/latent-release.json').read_bytes())
-    assert set(latent)=={'harbor','trail'}
+    assert len(entries)==len(set(entries))==28+len(models)
+    assert set(latent)=={'harbor','trail','harbor-19'}
     for key,v in latent.items():
+        brand='Harbor' if key.startswith('harbor') else 'Trail'
         prefix='neuron/'+key+'/'
         assert source+prefix in entries
         assert {p[len(prefix):] for p in paths if p.startswith(prefix)}==set(v['files'])
         for name,h in v['files'].items():assert sha(checked(prefix+name).read_bytes())==h
-        with zipfile.ZipFile(checked(prefix+'Neuron-'+key.title()+'.zip')) as z:
-            assert sha(z.read('Neuron-'+key.title()+'.ttf'))==v['ttf']
-            thumbs=({'preview.png'}|{f'sample-{i:02d}.png' for i in range(1,19)}) if key=='harbor' else set()
-            assert set(z.namelist())==thumbs|{n for n in v['files'] if n.endswith(('.txt','.html'))}|{'README.txt','SHA256SUMS.txt','Neuron-'+key.title()+'.ttf'}
+        with zipfile.ZipFile(checked(prefix+'Neuron-'+brand+'.zip')) as z:
+            assert sha(z.read('Neuron-'+brand+'.ttf'))==v['ttf']
+            thumbs=({'preview.png'}|{f'sample-{i:02d}.png' for i in range(1,v['lines'])}) if key.startswith('harbor') else set()
+            assert set(z.namelist())==thumbs|{n for n in v['files'] if n.endswith(('.txt','.html'))}|{'README.txt','SHA256SUMS.txt','Neuron-'+brand+'.ttf'}
             for name in v['files']:
                 if name in thumbs or name.endswith('.txt'):assert z.read(name)==checked(prefix+name).read_bytes()
         lines=checked(prefix+'inputs.txt').read_text(encoding='ascii').splitlines()
@@ -135,13 +147,21 @@ def verify():
         sample=checked(prefix+'proof.html').read_text(encoding='utf8')
         page=checked(prefix+'index.html').read_text(encoding='utf8')
         if key=='harbor':
+            assert len(picks)==len(lines) and len({r['pixels'] for r in picks})==len(lines)
+            for i,(pick,line) in enumerate(zip(picks,lines)):
+                assert sha(line.encode('ascii'))==pick['line'] and line.startswith(pick['prompt']+'|')
+                assert checked(prefix+f'inputs/p{i}.txt').read_text(encoding='ascii').strip()==line
+                if i<6:
+                    assert line in checked('index.html').read_text(encoding='utf8')
+                    assert all(prefix+f'pass-{i}-{n}.png' in paths for n in (0,4,8,12))
+        if key.startswith('harbor'):
             # Only the live editor and the mutually exclusive proof articles need noise tapes.
             assert sum(page.count(s) for s in lines)==1 and all(sample.count(s)==1 for s in lines)
             for view in (page,sample):
                 assert sorted(re.findall(r'<img class="capture" src="([^"]+)"[^>]* loading="lazy"',view))==sorted(thumbs)
         assert 'Copy link' in page and lines[0] in page
         assert all(s in sample and re.fullmatch(r'[a-z ]+\|[A-Z2-7]{'+str(v['noise'])+r'}\.',s) for s in lines)
-        assert all(key.title()+'.woff2' in s for s in (page,sample))
+        assert all(brand+'.woff2' in s for s in (page,sample))
     assert not missing,missing
     panel=checked('index.html').read_text(encoding='utf-8')
     assert checked('flight/Slipstream.txt').read_text() in panel

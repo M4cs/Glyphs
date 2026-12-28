@@ -1,0 +1,36 @@
+Neuron.ttf Harbor · 85 subjects · 192 × 128
+Created by Max Bridgland
+
+How this edition was trained
+
+Black Forest Labs’ FLUX.2 [klein] 4B generated the training examples for
+all 85 subjects offline. Neuron fitted 1,120 spatial patterns to those
+examples. The font uses Harbor’s existing discrete sampler and color
+decoder. It runs in the text shaper without FLUX or a network connection.
+
+Teacher model and revision
+https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
+e7b7dc27f91deacad38e78976d1f2b499d76a294
+
+The end of COMMONS-CREDITS.txt includes the training notice and the
+Apache License 2.0 text supplied with the teacher model. That license
+identifies the teacher’s terms. The font contains no FLUX weights.
+
+Photography used to train the original Harbor components
+
+TF Flowers contributors made their photographs available under Creative
+Commons Attribution 2.0. TF-FLOWERS-CREDITS.txt lists the photographers
+and original links. Training involved cropping, resizing, filtering and
+quantizing photographs.
+https://creativecommons.org/licenses/by/2.0/
+
+Wikimedia Commons photographs were selected from the images marked CC0
+in Spawning’s PD12M collection by Jordan Meyer, Nick Padgett, Cullen Miller
+and Laura Exline (2024). COMMONS-CREDITS.txt lists the source records and
+transformations. LICENSE-Metadata.txt contains the Community Data License
+Agreement Permissive 2.0 for the metadata.
+https://huggingface.co/datasets/Spawning/PD12M
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This note accompanies the 85-subject Harbor build. Its TrueType SHA-256 is
+d8a266adb5b3a3e24e7b277065dd559819b1e033d2cd4b8a2775ede81485ae9e

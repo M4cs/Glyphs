@@ -6,13 +6,17 @@ Build the static gallery for `glyphs.maxbridgland.com` from the original arcade 
 
 Each active editor previews the final image after a short pause in typing. The preview preserves the cursor, waits for IME composition to finish and reuses the current seed. Uncheck **Live preview** to submit edits manually. Generate, Enter and Replay remain available. Classic enhances only its index and keeps the original editable line available without JavaScript. The proof pages use no scripts.
 
-Run `python source/press/qa/live.py --zips` with Playwright, Chrome and Python to exercise typing on XL, Ultra, Max, Harbor and Trail and check the two extracted downloads. The tests open one page at a time. Run `python source/press/qa/classic_live.py` to check the Classic editor and its script-free fallback.
+Run `python source/press/qa/live.py --zips` with Playwright, Chrome and Python to exercise typing on XL, Ultra, Max, Harbor 19 and Trail and check the two extracted downloads. The tests open one page at a time. Run `python source/press/qa/classic_live.py` to check the Classic editor and its script-free fallback.
 
 ## Harbor and Trail
 
-The gallery ships the checked programs from `site/neuron/{harbor,trail}`. The file list and SHA-256 pins are in `art/latent-release.json`. Run `python source/rebuild.py` from the repository root to verify the complete public tree and the original TTFs inside both offline kits. The standalone gallery preview links these two models to the live domain. Their ZIP downloads work independently of the preview. Keep training records, model selection logs, caches and weights outside the release. Preserve the photographer credits, Commons collection attribution, metadata license, Microsoft and WordNet terms whenever replacing a model.
+The gallery ships the checked programs from `site/neuron/{harbor,harbor-19,trail}`. The file list and SHA-256 pins are in `art/latent-release.json`. Run `python source/rebuild.py` from the repository root to verify the complete public tree and the original TTFs inside all three offline kits. The standalone gallery preview links these models to the live domain. Their ZIP downloads work independently of the preview. Keep training records, model selection logs, caches and weights outside the release. Preserve the photographer credits, Commons collection attribution, metadata license, Microsoft and WordNet terms whenever replacing a model.
 
-Harbor’s two galleries use 192 × 128 PNG captures from the final native frame. Match each by the full input in `inputs.txt`. The first uses `preview.png` and the rest follow the input order from `sample-01.png` to `sample-18.png`. Include the same files in the offline kit. Keep each gallery free of live font spans so only the selected picture shapes on load. `python source/press/qa/latent.py` checks this in the editor, the script-free proof and both extracted kits.
+Harbor 85 uses 20 native captures. Match each to its full line in `inputs.txt`. The first is `preview.png` and the rest follow in input order from `sample-01.png` to `sample-19.png`. Harbor 19 has its original 19 captures. Include those stills in the respective offline kits. Never put live font spans inside the thumbnail grids.
+
+The homepage displays six Harbor 85 inputs. The first four stage captures for each are `pass-{index}-{stage}.png` for stages 0, 4, 8 and 12. The last is the corresponding final capture above. The edit link includes the version, prompt and seed. Older share links starting with `#prompt=` still open the original 19-subject model. The first render downloads no inference fonts. XL and the language panel load on request.
+
+Run `python source/press/qa/harbor85.py --kit` to test the six live links, gallery steps, deferred font loading, web and offline proofs, all the final frames, copied URLs and live editing. The optional `--reference` argument accepts a NumPy array of 20 × 17 RGB frames at 192 × 128 from the numerical reference. Use `python source/press/qa/latent.py` to check Harbor 19 and Trail.
 
 ## Rebuild the preview
 
@@ -42,7 +46,7 @@ Open [the local gallery](http://127.0.0.1:8427/) in desktop Chrome or Edge. Stop
 
 ## Validation
 
-`build.mjs` runs `verify-fonts.mjs` to decompress the web fonts and compare their executable tables with the TrueType downloads. The web build may omit the separate training checkpoint in `DIFW`. Its manifest in `DIFS` must still match the original, including hashes for the model checkpoint and substitution table. Caddy serves each WOFF2 as a single file. The archive checks that WOFF2 files stay below 100 MiB and all other assets, including individual TTF download parts, stay below 25 MiB.
+`build.mjs` runs `verify-fonts.mjs` to decompress the web fonts and compare their executable tables with the TrueType downloads. The web build may omit the separate training checkpoint in `DIFW`. Its manifest in `DIFS` must still match the original, including hashes for the model checkpoint and substitution table. Caddy serves each WOFF2 as a single file. The archive checks that WOFF2 files stay below 100 MiB and the three offline kits stay below 32 MiB. Other assets, including individual TTF download parts, stay below 25 MiB.
 
 `archive.py` checks internal links, fragments, model settings, social cards, canonical addresses, unchanged game files, the script-free pages and every TTF download. It writes the release allowlist into the ZIP and reads the entire archive back. Review the ZIP for distribution. Working folders can retain extra files from earlier builds.
 

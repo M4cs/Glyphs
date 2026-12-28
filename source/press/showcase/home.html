@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f5ee">
-<meta name="description" content="Explore Neuron.ttf with Harbor for photo studies and Trail for pixel art. Try the earlier models and Max Bridgland’s TrueType game engine.">
+<meta name="description" content="Explore Neuron.ttf with 85 subjects in Harbor and pixel art in Trail. Try the earlier models and Max Bridgland’s TrueType game engine.">
 <meta name="author" content="Max Bridgland">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Glyph Arcade · Neuron.ttf and the TrueType game engine</title>
@@ -16,36 +16,49 @@
 <header class="mast">
  <a class="brand" href="#top" aria-label="Glyph Arcade home">@@BRAND@@<span>Glyph Arcade</span></a>
  <nav aria-label="Highlights">
-   <a href="@@HARBOR@@">Harbor</a><a href="@@TRAIL@@">Trail</a><a href="#xl">XL</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
+   <a href="@@HARBOR@@">Harbor 85</a><a href="@@TRAIL@@">Trail</a><a href="#xl">XL</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
  </nav>
  <a class="link solid" href="#collection">All experiments @@GRID@@</a>
 </header>
 <main>
- <section class="twins" id="neuron" aria-labelledby="hero-title">
-  <div class="pair-intro">
-   <div><div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
-   <h1 id="hero-title">Neuron<em>.ttf</em></h1></div>
-   <div class="pair-copy"><h2>Type a picture.</h2>
-   <p>Each font runs a latent diffusion model. Enter a prompt, then switch the 192 × 128 image back to plain text to see the exact line that made it.</p></div>
-  </div>
-  <div class="pair-grid">
-    <section class="model-card">
-     <a class="launch" href="@@HARBOR@@">
-      <div class="plate"><img src="@@HIMAGE@@" width="192" height="128" fetchpriority="high" alt="A golden dog against a soft purple background"><div class="prompt-line">@@CARET@@<span>a dog</span><small>Seed 13</small></div></div>
-      <div class="plate-title"><h3>Harbor</h3><span>Photo study</span><b>Open Harbor @@ARROW@@</b></div>
-     </a>
-     <div class="details"><span>19 subjects · 16 steps</span><a href="@@ONELINE@@">Change one character @@ARROW@@</a></div>
-    </section>
-    <section class="model-card">
-     <a class="launch" href="@@TRAIL@@">
-      <div class="plate"><img src="@@TIMAGE@@" width="192" height="128" fetchpriority="high" alt="A pixel art wizard eating a blackberry by a river"><div class="prompt-line">@@CARET@@<span>a wizard eating a blackberry</span><small>Seed 107</small></div></div>
-      <div class="plate-title"><h3>Trail</h3><span>Pixel art</span><b>Open Trail @@ARROW@@</b></div>
-     </a>
-     <div class="details"><span>1,093 noun labels · 8 steps</span><a href="@@TPROOF@@">Try without JS @@ARROW@@</a></div>
-    </section>
-  </div>
+ <section class="harbor-lead" id="neuron" aria-labelledby="hero-title">
+   <article>
+     <div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
+     <h1 id="hero-title">Neuron<em>.ttf</em></h1>
+     <h2>A font drew this picture.</h2>
+     <p class="intro-text">Type a prompt in Harbor 85. Your browser runs 16 steps of latent diffusion inside the font and turns that line of text into an image.</p>
+     <div class="actions">@@TRYHARBOR@@<a class="link plain" href="@@HPROOF@@">@@CODE@@ Run without JS</a></div>
+     <dl class="hb-stats"><div><dt>Subjects</dt><dd>85</dd></div><div><dt>Resolution</dt><dd>192 × 128</dd></div><div><dt>Font size</dt><dd>42.6 MB</dd></div></dl>
+     <a class="hb-letter" href="@@ONELINE@@">See what one character changes @@ARROW@@</a>
+   </article>
+   @@HARBORSHOW@@
  </section>
- <section class="feature" id="xl" aria-labelledby="xl-title">
+ <section class="next-pair" aria-label="More experiments">
+  <article id="trail">
+   <div class="deck-heading"><div><div class="byline"><i aria-hidden="true"></i> Pixel art</div><h2>Neuron <em>Trail</em></h2></div>
+   <a class="link plain launch" href="@@TRAIL@@">Open Trail @@ARROW@@</a></div>
+   <p>Give a wizard a blackberry or put a pelican on a bicycle. Trail knows 1,093 nouns and 24 actions.</p>
+   <a class="trail-shot" href="@@TRAIL@@"><img src="@@TIMAGE@@" width="192" height="128" loading="lazy" decoding="async" alt="A pixel art wizard eating a blackberry by a river"><span class="trail-line">@@CARET@@ a wizard eating a blackberry</span></a>
+   <a class="hb-letter" href="@@TPROOF@@">Step through Trail without JS @@ARROW@@</a>
+  </article>
+  <article id="engine" aria-labelledby="engine-title">
+   <div class="deck-heading"><div><div class="byline"><i aria-hidden="true"></i> Game engine</div><h2 id="engine-title">Glyph <em>Studio</em></h2></div>
+   <a href="@@STUDIO@@" class="link plain">Open Studio @@ARROW@@</a></div>
+   <p>Every turn in this flight is a character. Play Slipstream or build and compile your own game into a font.</p>
+   <div class="sample">
+     <figure>
+       <pre class="render" translate="no" spellcheck="false" aria-label="Slipstream, a flight rendered in its own font">@@FLIGHTLINE@@</pre>
+     </figure>
+     <div class="bar">
+       <label class="pause" title="Play or pause"><input type="checkbox" id="flightplay" aria-label="Play or pause the flight"><span class="on">@@PLAY@@</span><span class="off">@@PAUSE@@</span></label>
+       <code>Slipstream.ttf</code>
+       <span class="pulse"></span>
+       <label class="toggle"><input type="checkbox" id="reveal" aria-label="Toggle the flight text"><span class="on">@@CODE@@ Show letters</span><span class="off">@@PLANE@@ Show flight</span></label>
+     </div>
+   </div>
+   <div class="flight-links"><a class="hb-letter" href="@@FLIGHT@@">Play Slipstream @@ARROW@@</a><a class="hb-letter" href="@@FILM@@">Watch the film @@ARROW@@</a></div>
+  </article>
+ </section> <section class="feature" id="xl" aria-labelledby="xl-title">
    <article>
      <div class="byline"><i aria-hidden="true"></i> Earlier editions</div>
      <h2 id="xl-title">Neuron <em>XL</em></h2>
@@ -57,6 +70,8 @@
      </div>
      @@EDITIONS@@
    </article>
+   <details class="xl-gate">
+    <summary><img src="@@XLSTILL@@" loading="lazy" decoding="async" alt="Sample from Neuron XL"><span>@@PLAY@@ Load interactive XL · @@FONTSIZE@@ MB</span></summary>
    <div class="specimen" aria-label="Neuron XL sample viewer" role="group">
      @@TOPICS@@
      <div class="prompts" translate="no" role="radiogroup" aria-label="Choose a sample prompt" title="Select a prompt with the arrows">
@@ -76,28 +91,9 @@
        <label class="togglesrc" title="Show the prompt and noise as plain text"><input type="checkbox" id="raw" aria-label="Toggle raw text"><span class="on">@@CODE@@ <span>Text</span></span><span class="off">@@PIC@@ <span>Art</span></span></label>
      </div>
    </div>
+   </details>
  </section>
  @@WALL@@
- <section id="engine" aria-labelledby="engine-title">
-   <article>
-     <div class="byline"><i aria-hidden="true"></i> Glyph Studio</div>
-     <h2 id="engine-title">The <em>.ttf</em> game engine</h2>
-     <p class="blurb">Every turn in this flight is a character. Play Slipstream, then open Studio to build, test and compile a game of your own.</p>
-     <div class="actions"><a href="@@STUDIO@@" class="link solid">@@CODE@@ Open Studio</a><a class="link plain" href="@@FLIGHT@@">@@PLAY@@ Play Slipstream</a></div>
-     <a class="textlink" href="@@FILM@@">Watch the Slipstream film @@ARROW@@</a>
-   </article>
-   <div class="sample">
-     <figure>
-       <pre class="render" translate="no" spellcheck="false" aria-label="Slipstream, a flight rendered in its own font">@@FLIGHTLINE@@</pre>
-     </figure>
-     <div class="bar">
-       <label class="pause" title="Play or pause"><input type="checkbox" id="flightplay" aria-label="Play or pause the flight"><span class="on">@@PLAY@@</span><span class="off">@@PAUSE@@</span></label>
-       <code>Slipstream.ttf</code>
-       <span class="pulse"></span>
-       <label class="toggle"><input type="checkbox" id="reveal" aria-label="Toggle the flight text"><span class="on">@@CODE@@ Show letters</span><span class="off">@@PLANE@@ Show flight</span></label>
-     </div>
-   </div>
- </section>
  <section id="collection" aria-labelledby="gallery-title">
    <div class="titleline">
      <h2 id="gallery-title">Experiments<sup>@@COUNT@@</sup></h2>
@@ -111,13 +107,13 @@
    <div class="gallery">@@CARDS@@</div>
  </section>
  <section class="explain" id="inside" aria-labelledby="how">
-   <div class="primer"><div class="byline"><i aria-hidden="true"></i> OpenType</div><h2 id="how">How it works</h2>@@LANGUAGES@@</div>
+   <div class="primer"><div class="byline"><i aria-hidden="true"></i> OpenType</div><h2 id="how">How it works</h2><details class="more-languages"><summary>Explore XL in six languages</summary>@@LANGUAGES@@</details></div>
    <div>
      <p>A font can join two letters, like <i>f</i> and <i>i</i>, into one shape. These fonts chain thousands of rules together. Each new shape can change what happens next.</p>
      <h3>Inside Harbor and Trail</h3>
-     <p>The two previews at the top are captures from real fonts. Open either editor to try a prompt. The editor adds a string of seeded noise. The font reads the line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
-     <p>Harbor learned from photos and samples from a larger training model. It knows one subject and one optional cue at a time. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
-     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a></div>
+     <p>The Harbor and Trail previews are captures of real font output. Open the editor to see the font run live. The editor adds a sequence of noise characters to your prompt. The font reads that line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
+     <p>Harbor 85 recognizes one subject and one optional cue. Its sampler and decoder come from experiments with photos. The new layouts were learned offline from examples made with FLUX.2 [klein] 4B. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
+     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@ORIGINAL@@">Original Harbor 19 @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a></div>
      <h3>From noise to pixels</h3>
      <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After @@STEPS@@ steps, the noise becomes a picture.</p>
      <p>@@COMPOSE@@ Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>

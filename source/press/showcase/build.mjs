@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {brand} from './art/brand.mjs'
 import {glyph} from './art/icons.mjs'
 import {transport} from './playhead.mjs'
+import {spotlight} from './harbor.mjs'
 import {classicLive} from './classic_live.mjs'
 import {verify} from './verify-fonts.mjs'
 import {modelFolder,labRoot,labFolder} from './paths.mjs'
@@ -91,7 +92,7 @@ const icons={
  CODE:glyph('code'),PLAY:glyph('play'),PAUSE:glyph('pause'),PLANE:glyph('plane'),ARROW:glyph('up'),DOWN:glyph('download')
 }
 const desc='A diffusion model inside a font. Type a prompt and watch text turn into pixel art.'
-const pairDesc='Generate photo studies with Harbor and pixel art with Trail. Two latent diffusion models, each inside a font.'
+const pairDesc='See a font draw a red panda. Try 85 subjects in Harbor, make pixel art in Trail or play a game inside a TrueType font.'
 const metadata=(route,title,info,social)=>`<link rel="canonical" href="${host+route}">
 <meta property="og:url" content="${host+route}">
 <meta property="og:title" content="${esc(title)}">
@@ -122,7 +123,7 @@ const links=json(art+'links.json')
 // uses only the reviewed files listed here, never the private training store.
 const pair=json(art+'latent-release.json')
 const frozen=process.env.GLYPHS_RELEASE_SITE||path.resolve('../../site')
-for(const id of ['harbor','trail']){
+for(const id of ['harbor','trail','harbor-19']){
  const {files,title,info}=pair[id],route='neuron/'+id+'/'
  for(const [file,pin] of Object.entries(files)){
    if(!/^(?:inputs\/)?[a-zA-Z0-9.-]+$/.test(file)||file.includes('..'))throw Error('Invalid frozen path '+file)
@@ -145,6 +146,7 @@ if(maximum){
  order.splice(2,2,'ultra','max','recursorii')
 }
 order.unshift('harbor','trail')
+order.splice(order.indexOf('classic'),0,'harbor-19')
 if(new Set(order).size!==Object.keys(cards).length||order.some(key=>!cards[key]||!links[key]))throw Error('Review card and offline link lists.')
 const sheet=spec.channels===2?json(art+'lines.json'):null
 const cells=[]
@@ -244,14 +246,18 @@ ${frameCSS}`
 const active=promptList.map((s,i)=>`<pre class="sample${i}" translate="no" spellcheck="false" aria-label="${esc(s)}, rendered in Neuron XL">${esc(s+' 5218|'+tape)}</pre>`).join('\n')
 function output(isLocal){
  const route=(url,file)=>isLocal?file:url
+ const showcase=spotlight({
+    records:pair.harbor.picks,lines:string(site+'neuron/harbor/inputs.txt').trim().split(/\r?\n/),
+    png:f=>isLocal?url(site+'neuron/harbor/'+f,'image/png'):'neuron/harbor/'+f,
+    icons,esc,href:route(cards.harbor.route,links.harbor)
+ })
  const format=name=>name.endsWith('.ttf')?'ttf':'woff2'
  const font=name=>isLocal?url(site+name,'font/'+format(name)):name
  const face=(family,file)=>`@font-face{font-family:${family};src:url("${font(file)}") format("${format(file)==='ttf'?'truetype':'woff2'}");font-display:block}`
  const style=[string(art+'base.css').replace('GROTESK',font('type/grotesk.woff2')).replace('MONOFONT',font('type/mono.woff2')),
-   face('Air','type/Slipstream.woff2'),face('Neuron',modelPath),face('Ghost','type/mono.woff2').replace('font-display:block','font-display:block;size-adjust:.1%'),string(source+'home.css'),generatedCSS,lampCSS,bitsCSS('.sample .render')].join('\n')
+   face('Air','type/Slipstream.woff2'),face('Neuron',modelPath),face('Ghost','type/mono.woff2').replace('font-display:block','font-display:block;size-adjust:.1%'),string(source+'home.css'),showcase.rules,generatedCSS,lampCSS,bitsCSS('.sample .render')].join('\n')
  const favicon='data:image/svg+xml;base64,'+Buffer.from(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')).toString('base64')
  const meta=(isLocal?'':metadata('','Glyph Arcade · Neuron.ttf and the TrueType game engine',pairDesc,'share.png')+`
-<link rel="preload" href="${modelPath}" as="font" type="font/${format(modelPath)}" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">`)+'\n<link rel="icon" href="'+favicon+'">'
  const openLine=(text,seed='5218',lang='en',edition=models[0])=>{
     const q=new URLSearchParams({input:text,seed,mode:'stepped',step:String(edition.steps)})
@@ -299,12 +305,14 @@ function output(isLocal){
     </a>`
  }).join('\n')
  const values={
+   TRYHARBOR:showcase.launch,HARBORSHOW:showcase.viewer,
+   ORIGINAL:route(cards['harbor-19'].route,links['harbor-19']),
+   XLSTILL:isLocal?url(site+cards.neuron.img,'image/png'):cards.neuron.img,
    ...icons,META:meta,STYLE:style,BRAND:logo,COUNT:order.length,CARDS:items,WALL:contact,EDIT:edit,FLIGHTLINE:esc(string(site+'flight/Slipstream.txt')),
    EDITIONS:editions,TOPICS:topics,
    HARBOR:route(cards.harbor.route,links.harbor),TRAIL:route(cards.trail.route,links.trail),
    ONELINE:route(cards.harbor.route,links.harbor)+'one.html',
    HPROOF:route(cards.harbor.route,links.harbor)+'proof.html',TPROOF:route(cards.trail.route,links.trail)+'proof.html',
-   HIMAGE:isLocal?url(site+cards.harbor.img,'image/png'):cards.harbor.img,
    TIMAGE:isLocal?url(site+cards.trail.img,'image/png'):cards.trail.img,
    EDITIONNOTE:maximum?'<p>Open the same prompt in XL, Ultra or Max. The editors carry your words and seed across sizes. Each font uses its own noise grid.</p>':'',
    ULTRAPROOF:models.slice(1).map(m=>'<a href="'+route(m.route+'proof.html',m.slug+'-noJS.html')+'">Inspect '+m.slug.slice(7)+' at '+m.width+' × '+m.height+' '+icons.ARROW+'</a>').join(''),

@@ -1,4 +1,4 @@
-"""Regression tests for the two latent editions, without any training data."""
+"""Regression tests for Trail and the original 19-subject Harbor, including their kits."""
 import io, tempfile, zipfile, sys, hashlib
 from pathlib import Path
 from contextlib import nullcontext
@@ -8,6 +8,8 @@ from playwright.sync_api import sync_playwright
 from browser import local, assertFit
 import browser as qa
 SITE=Path(qa.__file__).resolve().parents[3]/'site'
+# The original kit keeps its name even though the public editor has moved.
+EDITORS={'trail':'trail','harbor':'harbor-19'}
 def start(b,scripts=True,width=1350):
  pg=b.new_page(java_script_enabled=scripts,viewport={'width':width,'height':960})
  pg.set_default_timeout(14000);pg.set_default_navigation_timeout(92000)
@@ -65,8 +67,8 @@ def check_compare(p):
  p.wait_for_function("()=>!document.querySelector('#right').textContent && !document.querySelector('#left').textContent")
  check_gallery(p,True)
 def interact(b,origin,k,local_kit=False):
- folder=SITE/'neuron'/k
- base=origin if local_kit else origin+'neuron/'+k+'/'
+ folder=SITE/'neuron'/EDITORS[k]
+ base=origin if local_kit else origin+'neuron/'+EDITORS[k]+'/'
  url=base+('index.html' if local_kit else '')
  first=(folder/'inputs.txt').read_text().splitlines()[0]
  p=start(b)
@@ -139,22 +141,32 @@ def interact(b,origin,k,local_kit=False):
    c=line.text_content()
    assert len(a)==len(c)==12303 and [j for j,(x,y)in enumerate(zip(a,c))if x!=y]==[9]
   p.close()
- print(k,'offline kit' if local_kit else url,'preview matches',score,still,'control checks passed',flush=True)
+ print(EDITORS[k],'offline kit' if local_kit else url,'preview matches',score,still,'control checks passed',flush=True)
 def test(b,origin):
  page=start(b,False)
  goto(page,origin)
  change_width(page)
- assert page.locator('.entry').count()==29
- for slug in ['harbor','trail']:
-  assert page.locator('.launch[href="neuron/'+slug+'/"]').count()==1
-  assert page.locator('.entry[data-id="'+slug+'"]').count()==1
+ assert page.locator('.entry').count()==30
+ for slug in ('harbor','harbor-19','trail'):
+  entry=page.locator('.entry[data-id="'+slug+'"]')
+  assert entry.count()==1 and entry.get_attribute('href')=='neuron/'+slug+'/'
+ # The active Harbor 85 link must reproduce the exact sample shown without JS.
+ main=page.locator('#neuron .actions .open-line:visible')
+ assert main.count()==1
+ href=main.get_attribute('href')
+ assert href==page.locator('#neuron .hb-picture:visible').get_attribute('href')
+ assert urlsplit(href).path=='neuron/harbor/'
+ line=page.locator('#neuron .read-line:visible')
+ assert parse_qs(urlsplit(href).fragment)==dict(v=['85'],prompt=[line.locator('b').text_content()],seed=[line.locator('small').text_content().removeprefix('Seed ')])
+ assert page.locator('#neuron .actions [href="neuron/harbor/proof.html"]').count()==1
+ assert page.locator('#trail .launch[href="neuron/trail/"]').count()==1
  assert page.locator('#xl').count()==page.locator('#engine').count()==1
  page.close()
- for k in ('trail','harbor'):
+ for k,slug in EDITORS.items():
   interact(b,origin,k)
   if origin.startswith('http://127.0.0.1:'):
    with tempfile.TemporaryDirectory(prefix='qa-neuron-')as d:
-    with zipfile.ZipFile(SITE/'neuron'/k/('Neuron-'+k.title()+'.zip'))as z:
+    with zipfile.ZipFile(SITE/'neuron'/slug/('Neuron-'+k.title()+'.zip'))as z:
      assert all((Path(d)/name).resolve().is_relative_to(Path(d).resolve())for name in z.namelist())
      z.extractall(d)
     for row in (Path(d)/'SHA256SUMS.txt').read_text().splitlines():

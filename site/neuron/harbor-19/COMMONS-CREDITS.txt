@@ -1,0 +1,8 @@
+Training subset · Wikimedia Commons photos marked CC0 by the PD12M metadata.
+Collection: Spawning/PD12M, revision 867988b01138799b89d3ffdd5b4f7e1455951f32
+https://huggingface.co/datasets/Spawning/PD12M
+Jordan Meyer, Nick Padgett, Cullen Miller, Laura Exline. PD12M (2024).
+Photo license: https://creativecommons.org/publicdomain/zero/1.0/
+Metadata: https://cdla.dev/permissive-2-0/
+
+Photographs were screened, cropped, resized and quantized for training. The catalog supplies the CC0 designations. Metadata terms are included in LICENSE-Metadata.txt.

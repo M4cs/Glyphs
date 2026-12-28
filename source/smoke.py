@@ -81,7 +81,7 @@ def check(origin, full):
     files = {SITE / url[1:] / 'index.html' for url in pages}
     files.update(SITE.rglob('proof.html'))
     files.update(SITE.rglob('*.woff2'))
-    for slug in ('harbor', 'trail'):
+    for slug in ('harbor', 'harbor-19', 'trail'):
         files.update(p for p in (SITE / 'neuron' / slug).rglob('*') if p.is_file())
     files.update(SITE.rglob('*.ttf.gz.*'))
     files.update((SITE / 'arcade').rglob('*.js'))

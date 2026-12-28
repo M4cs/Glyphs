@@ -1,12 +1,16 @@
 # Glyphs
 
-Interactive TrueType experiments by Max Bridgland. The gallery opens with two 192 × 128 latent diffusion fonts. [Harbor](https://glyphs.maxbridgland.com/neuron/harbor/) learned from photographs and a larger offline model. [Trail](https://glyphs.maxbridgland.com/neuron/trail/) combines characters, actions, objects and settings in pixel art. Try changing [one character of a portrait](https://glyphs.maxbridgland.com/neuron/harbor/one.html) with JavaScript off.
+Interactive TrueType experiments by Max Bridgland. The gallery opens with [Harbor 85](https://glyphs.maxbridgland.com/neuron/harbor/), a 192 × 128 latent diffusion model inside a font. Pick a picture and open **Try Harbor** to edit that exact prompt and seed. The gallery uses small captures for its six samples and five stages. The editor shapes one full image at a time.
 
-Both editors prepare a line of text containing a prompt and seeded noise. OpenType handles the masked sampling and color drawing. **Copy link** preserves the prompt and seed in the address fragment. **Get .ttf** downloads a ZIP containing the original TrueType font, editor, script-free player, inputs, notices and checksums. Extract it first and open `index.html` or `proof.html`. Each font has a finite vocabulary and can miss or substitute details.
+Type a subject and an optional cue such as **a fox in snow**. The editor updates after a short pause. **New view** picks a seed that switches the underlying view. A plain subject has 8 or 32 starting views. One cue often narrows this to two. The vocabulary is finite, and unsupported words can be skipped. The sampler and decoder come from the original photo experiments. The 85 subjects use spatial patterns fitted to examples made offline with FLUX.2 [klein] 4B.
 
-The earlier XL model still runs directly on the gallery page. Start with the blue toad in **Drive**. Choose **Dream** to put that driver inside a bird’s thought bubble, then **Paint** for a bear painting a rabbit eating a carrot. **Duet**, **Chase** and **Magic** show other ways to combine subjects. Select **Replay** to watch the diffusion passes, choose a step to inspect the image, or use **Text** to reveal the prompt, seed and noise characters. Follow a picture to the editor, or open **Run without JS** to edit the string directly.
+The editor prepares a prompt and seeded noise. OpenType reads the line, samples a grid of 96 × 64 codes over 16 steps and draws the colors. Try changing [one character of a portrait](https://glyphs.maxbridgland.com/neuron/harbor/one.html) or [inspecting all 20 inputs](https://glyphs.maxbridgland.com/neuron/harbor/proof.html) with JavaScript off. **Copy link** keeps the prompt and seed in the address fragment. **Font + kit** provides the original TrueType file, editor, script-free proof, inputs, notices and checksums. Extract the ZIP and open `index.html` or `proof.html`. The two Harbor editions share a family name, so use the separate local pages to avoid installation conflicts.
 
-The second feature is the TrueType game engine. Play Slipstream, switch the font off to see its input, or build a game in Glyph Studio. The collection has 29 entries including the editable Slipstream film and the earlier models.
+[Harbor 19](https://glyphs.maxbridgland.com/neuron/harbor-19/) preserves the original model. Existing unversioned share links reopen there when scripting is enabled. [Trail](https://glyphs.maxbridgland.com/neuron/trail/) combines characters, actions, objects and settings in pixel art.
+
+Select **Load interactive XL** to run the earlier XL model directly on the gallery page. Start with the blue toad in **Drive**. Choose **Dream** to put that driver inside a bird’s thought bubble, then **Paint** for a bear painting a rabbit eating a carrot. **Duet**, **Chase** and **Magic** show other ways to combine subjects. Select **Replay** to watch the diffusion passes, choose a step to inspect the image, or use **Text** to reveal the prompt, seed and noise characters. Follow a picture to the editor, or open **Run without JS** to edit the string directly.
+
+The TrueType game engine also runs inside a font. Play Slipstream, switch the font off to see its input, or build a game in Glyph Studio. The collection has 30 entries including the editable Slipstream film and the earlier models.
 
 **[Open Glyphs](https://glyphs.maxbridgland.com/)** · [Railway URL](https://glyphs-production.up.railway.app) · [Manage the deployment](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3)
 
@@ -22,7 +26,8 @@ Open [the gallery](http://127.0.0.1:8427/) in desktop Chrome or Edge. Serve the 
 
 | Experiment | Local URL |
 | --- | --- |
-| Harbor · 192 × 128 | [Editor](http://127.0.0.1:8427/neuron/harbor/) · [One character](http://127.0.0.1:8427/neuron/harbor/one.html) · [No-script proof](http://127.0.0.1:8427/neuron/harbor/proof.html) |
+| Harbor 85 · 192 × 128 | [Editor](http://127.0.0.1:8427/neuron/harbor/) · [One character](http://127.0.0.1:8427/neuron/harbor/one.html) · [No-script proof](http://127.0.0.1:8427/neuron/harbor/proof.html) |
+| Harbor 19 · 192 × 128 | [Original editor](http://127.0.0.1:8427/neuron/harbor-19/) · [Original proof](http://127.0.0.1:8427/neuron/harbor-19/proof.html) |
 | Trail · 192 × 128 | [Editor](http://127.0.0.1:8427/neuron/trail/) · [No-script proof](http://127.0.0.1:8427/neuron/trail/proof.html) |
 | Neuron XL · 72 × 48 | [Editor](http://127.0.0.1:8427/neuron/) · [No-script proof](http://127.0.0.1:8427/neuron/proof.html) |
 | Neuron Ultra · 96 × 64 | [Editor](http://127.0.0.1:8427/neuron/ultra/) · [No-script proof](http://127.0.0.1:8427/neuron/ultra/proof.html) |
@@ -32,9 +37,18 @@ Open [the gallery](http://127.0.0.1:8427/) in desktop Chrome or Edge. Serve the 
 
 ## Verify the latent models
 
-The two self-contained editions are tracked in `site/neuron/harbor` and `site/neuron/trail`. The gallery compiler copies only files pinned by `source/press/showcase/art/latent-release.json`. Its release checks verify every file, the hashes of both original TTFs in the downloads and the noise strings in the proofs. The captures on the gallery open the real editors. No training material is needed to run or rebuild the site.
+The self-contained editions are in `site/neuron/{harbor,harbor-19,trail}`. The gallery compiler copies the files pinned by `source/press/showcase/art/latent-release.json`. It verifies every file, all three TrueType hashes, the noise strings and the versioned gallery links. Rebuilding the site needs no training data.
 
-For an additional browser check, install Playwright for Python, Pillow and Chrome, then run `python source/press/qa/latent.py`. This exercises both editors, script-free rendering, text inspection, share links, the one-character intervention and both offline kits in temporary browser profiles.
+For the optional browser checks, install Python Playwright, Pillow and Chrome. These tests use temporary profiles.
+
+```sh
+python source/press/qa/harbor85.py --kit
+python source/press/qa/latent.py
+python source/press/qa/live.py --zips
+python source/press/qa/classic_live.py
+```
+
+The first command tests the new homepage, the released Harbor 85 font and its offline kit. It compares every final example and the intermediate gallery frames to checked captures, with page scripts disabled. It also checks live input, text inspection, the one-character example, share links and compatibility with the original Harbor. The remaining commands cover Harbor 19, Trail, XL, Ultra, Max and Classic.
 
 ## Rebuild from a clean clone
 
