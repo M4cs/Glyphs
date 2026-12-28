@@ -192,6 +192,29 @@ def editor(browser, prefix, urls=()):
     before = sample(pg)
     pg.locator('#flip').click()
     assert seed.input_value()=='8' and before!=sample(pg)
+    # Check the actual button from both ends of the unsigned seed range.
+    # Only seed input is prepared by this control. The font chooses the layout.
+    for start in (0,4294967295):
+        cycle = pg.evaluate("""start => {
+          const seed = document.getElementById('seed'), flip = document.getElementById('flip')
+          const line = document.getElementById('ink')
+          const spec = JSON.parse(document.getElementById('metadata').textContent)
+          seed.value = String(start)
+          const states = []
+          for (let i=0;i<64;i++) {
+            flip.click()
+            const tape = line.textContent.split('|')[1]
+            states.push([Number(seed.value),spec.alphabet.indexOf(tape[3])>>>4])
+          }
+          return states
+        }""",start)
+        assert cycle[-1][0]==start and all((s & ~95)==(start & ~95) for s,_ in cycle)
+        assert len({(s & 31,c) for s,c in cycle})==64
+        assert all(c!=cycle[i-1][1] for i,(_,c) in enumerate(cycle))
+        for slots in (4,16):
+            assert len({(s % slots,c) for s,c in cycle[:2*slots]})==2*slots
+    pg.locator('[data-choice="0"]').click()
+    pg.locator('#flip').click()
     pg.locator('#next').click()
     assert seed.input_value()=='9'
     pg.locator('#prev').click()
