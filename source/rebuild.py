@@ -121,7 +121,7 @@ def rebuild(folder, destination):
         laboratory(data, 'xl', 'out', 'neuron', 'Neuron-XL')
         laboratory(data, 'hd', 'ultra', 'neuron/ultra', 'Neuron-Ultra')
     # Each member passed the baseline hash check, even if zlib differs.
-    env = {**os.environ, 'GLYPHS_DATA': str(data), 'GLYPHS_LAB': str(data / 'lab'), 'MAX_MODEL': ''}
+    env = {**os.environ, 'GLYPHS_RELEASE_SITE': str(SITE), 'GLYPHS_DATA': str(data), 'GLYPHS_LAB': str(data / 'lab'), 'MAX_MODEL': ''}
     options = ['--model=xl', '--ultra=hd']
     if unified:
         options.append('--max=max')

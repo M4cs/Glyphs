@@ -32,6 +32,7 @@
 !/source/press/showcase/art/
 /source/press/qa/*
 !/source/press/qa/browser.py
+!/source/press/qa/latent.py
 /source/press/diffusion/**/out/*.ttf
 /source/press/diffusion/**/out/*.html
 /Glyph-Arcade/cache/

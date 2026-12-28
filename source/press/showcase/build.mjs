@@ -90,6 +90,7 @@ const icons={
  CODE:glyph('code'),PLAY:glyph('play'),PAUSE:glyph('pause'),PLANE:glyph('plane'),ARROW:glyph('up'),DOWN:glyph('download')
 }
 const desc='A diffusion model inside a font. Type a prompt and watch text turn into pixel art.'
+const pairDesc='Generate photo studies with Harbor and pixel art with Trail. Two latent diffusion models, each inside a font.'
 const metadata=(route,title,info,social)=>`<link rel="canonical" href="${host+route}">
 <meta property="og:url" content="${host+route}">
 <meta property="og:title" content="${esc(title)}">
@@ -116,6 +117,21 @@ cards.neuron={id:'neuron',tag:'lab',route:'neuron/',img:thumbnail('neuron-xl','n
 cards.studio={id:'studio',tag:'game lab',route:'studio/',img:thumbnail('studio','studio.webp'),title:'Glyph Studio',info:'Build and compile a playable font'}
 const order='neuron studio recursorii facet orbit flight film dungeonii lantern dither vista atlas sunvault afterburn crownfall recursor classic bramble relay dungeon echo clash pip firststeps cube'.split(' ')
 const links=json(art+'links.json')
+// These standalone editions are frozen web programs. A clean release build
+// uses only the reviewed files listed here, never the private training store.
+const pair=json(art+'latent-release.json')
+const frozen=process.env.GLYPHS_RELEASE_SITE||path.resolve('../../site')
+for(const id of ['harbor','trail']){
+ const {files,title,info}=pair[id],route='neuron/'+id+'/'
+ for(const [file,pin] of Object.entries(files)){
+   if(!/^(?:inputs\/)?[a-zA-Z0-9.-]+$/.test(file)||file.includes('..'))throw Error('Invalid frozen path '+file)
+   const bytes=read(path.join(frozen,route,file))
+   if(hash(bytes)!==pin)throw Error('Check frozen '+route+file)
+   save(route+file,bytes)
+ }
+ cards[id]={id,tag:'lab',route,img:route+'preview.png',title,info}
+ links[id]=host+route
+}
 if(ultra){
  const hero='ultra.png'
  cards.ultra={id:'ultra',tag:'lab',route:'neuron/ultra/',img:thumbnail('neuron-ultra',hero),title:'Neuron Ultra',info:'Try the larger '+ultra.w+' × '+ultra.h+' model'}
@@ -127,6 +143,7 @@ if(maximum){
  links.max='Neuron-Max.html'
  order.splice(2,2,'ultra','max','recursorii')
 }
+order.unshift('harbor','trail')
 if(new Set(order).size!==Object.keys(cards).length||order.some(key=>!cards[key]||!links[key]))throw Error('Review card and offline link lists.')
 const sheet=spec.channels===2?json(art+'lines.json'):null
 const cells=[]
@@ -187,7 +204,12 @@ for(const variant of models){
    if(raw&&file.startsWith(slug+'.'))continue
    if(file.startsWith(slug+'.ttf.gz')&&!parts.includes(file))continue
    if(!/^(?:index\.html|proof\.html|MODEL\.woff2|MODEL\.ttf\.gz(?:\.\d+)?|share\.(?:png|jpg)|licenses\.txt)$/.test(file.replace(slug,'MODEL')))throw Error('Review lab release file '+file)
-   if(file==='index.html')save(route+file,withMeta(string(here+file),route,label+' · Glyph Arcade',desc,route+'share.png'))
+   if(file==='index.html'){
+     const root=route==='neuron/'?'./':'../'
+     const nav='<div data-latent-links style="display:flex;justify-content:flex-end;gap:1.1em;flex-wrap:wrap;align-items:center;padding:12px 0 0;font-size:14px"><span>Latent diffusion</span><a href="'+root+'harbor/" style="text-decoration:underline;text-underline-offset:4px">Harbor ↗</a><a href="'+root+'trail/" style="text-decoration:underline;text-underline-offset:4px">Trail ↗</a></div>'
+     const original=string(here+file).replace(/<div data-latent-links [^\n]*?<\/div>/,'')
+     save(route+file,withMeta(original.replace('</header>','</header>'+nav),route,label+' · Glyph Arcade',desc,route+'share.png'))
+   }
    else copy(here+file,route+file)
  }
  if(!draft){
@@ -227,7 +249,7 @@ function output(isLocal){
  const style=[string(art+'base.css').replace('GROTESK',font('type/grotesk.woff2')).replace('MONOFONT',font('type/mono.woff2')),
    face('Air','type/Slipstream.woff2'),face('Neuron',modelPath),face('Ghost','type/mono.woff2').replace('font-display:block','font-display:block;size-adjust:.1%'),string(source+'home.css'),generatedCSS,lampCSS,bitsCSS('.sample .render')].join('\n')
  const favicon='data:image/svg+xml;base64,'+Buffer.from(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')).toString('base64')
- const meta=(isLocal?'':metadata('','Glyph Arcade · Neuron.ttf and the TrueType game engine',desc,'share.png')+`
+ const meta=(isLocal?'':metadata('','Glyph Arcade · Neuron.ttf and the TrueType game engine',pairDesc,'share.png')+`
 <link rel="preload" href="${modelPath}" as="font" type="font/${format(modelPath)}" crossorigin>
 <link rel="apple-touch-icon" href="icon.png">`)+'\n<link rel="icon" href="'+favicon+'">'
  const openLine=(text,seed='5218',lang='en',edition=models[0])=>{
@@ -278,6 +300,11 @@ function output(isLocal){
  const values={
    ...icons,META:meta,STYLE:style,BRAND:logo,COUNT:order.length,CARDS:items,WALL:contact,EDIT:edit,FLIGHTLINE:esc(string(site+'flight/Slipstream.txt')),
    EDITIONS:editions,TOPICS:topics,
+   HARBOR:route(cards.harbor.route,links.harbor),TRAIL:route(cards.trail.route,links.trail),
+   ONELINE:route(cards.harbor.route,links.harbor)+'one.html',
+   HPROOF:route(cards.harbor.route,links.harbor)+'proof.html',TPROOF:route(cards.trail.route,links.trail)+'proof.html',
+   HIMAGE:isLocal?url(site+cards.harbor.img,'image/png'):cards.harbor.img,
+   TIMAGE:isLocal?url(site+cards.trail.img,'image/png'):cards.trail.img,
    EDITIONNOTE:maximum?'<p>Open the same prompt in XL, Ultra or Max. The editors carry your words and seed across sizes. Each font uses its own noise grid.</p>':'',
    ULTRAPROOF:models.slice(1).map(m=>'<a href="'+route(m.route+'proof.html',m.slug+'-noJS.html')+'">Inspect '+m.slug.slice(7)+' at '+m.width+' × '+m.height+' '+icons.ARROW+'</a>').join(''),
    LANGUAGES:languages,CAMERA:camera,
@@ -298,7 +325,7 @@ const allowed=['',...order.map(id=>cards[id].route)]
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+allowed.map(url=>'<url><loc>'+host+url+'</loc></url>').join('\n')+'\n</urlset>\n')
 save('404.html',string(base+'404.html').replace('There’s no game at this address.','There’s no experiment at this address.'))
 if(!draft){
- copy(art+'gallery-share.png','share.png')
+ copy(art+'pair-share.png','share.png')
 
 }
 const records=models.map(m=>({...m,source:m.source.slice(labRoot.length)}))

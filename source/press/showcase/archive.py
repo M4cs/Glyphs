@@ -30,6 +30,7 @@ def verify():
         p=checked(name)
         # Browser fonts are one file. The Caddy origin accepts them up to GitHub's file limit.
         cap=100 if name.endswith('.woff2') else 25
+        if name in ('neuron/harbor/Neuron-Harbor.zip','neuron/trail/Neuron-Trail.zip'):cap=32
         assert p.stat().st_size<cap*1024*1024,name
         assert not re.search(r'(^\.|/\.)',name),name
     for old in baseline:
@@ -71,7 +72,7 @@ def verify():
             s=file.read_text(encoding='utf-8')
             assert 'M4cs/Neuron.ttf' not in s and 'file:///' not in s and '<title>' in s,p
             parser=Links();parser.feed(s);parser.close()
-            if p.endswith('/proof.html') or p in ['index.html','film/index.html']:
+            if p.endswith('/proof.html') or p in ['index.html','film/index.html','neuron/harbor/one.html']:
                 assert not re.search(r'<(?:canvas|iframe|video|script)[\s>]',s,re.I),p
         if p.endswith('.css'):styles.append((p,file.read_text(encoding='utf-8')))
         if p.endswith('.zip'):
@@ -115,7 +116,26 @@ def verify():
         entries.append(link)
         htmlfile=link[len(source):]+'index.html'
         assert canon.get(htmlfile)==[link],(htmlfile,str(canon.get(htmlfile))[:130])
-    assert len(entries)==len(set(entries))==25+len(models)
+    assert len(entries)==len(set(entries))==27+len(models)
+    latent=json.loads((root/'art/latent-release.json').read_bytes())
+    assert set(latent)=={'harbor','trail'}
+    for key,v in latent.items():
+        prefix='neuron/'+key+'/'
+        assert source+prefix in entries
+        assert {p[len(prefix):] for p in paths if p.startswith(prefix)}==set(v['files'])
+        for name,h in v['files'].items():assert sha(checked(prefix+name).read_bytes())==h
+        with zipfile.ZipFile(checked(prefix+'Neuron-'+key.title()+'.zip')) as z:
+            assert sha(z.read('Neuron-'+key.title()+'.ttf'))==v['ttf']
+            assert set(z.namelist())=={n for n in v['files'] if n.endswith(('.txt','.html'))}|{'README.txt','SHA256SUMS.txt','Neuron-'+key.title()+'.ttf'}
+            for name in v['files']:
+                if name.endswith('.txt'):assert z.read(name)==checked(prefix+name).read_bytes()
+        lines=checked(prefix+'inputs.txt').read_text(encoding='ascii').splitlines()
+        assert len(lines)==v['lines']
+        sample=checked(prefix+'proof.html').read_text(encoding='utf8')
+        page=checked(prefix+'index.html').read_text(encoding='utf8')
+        assert 'Copy link' in page and lines[0] in page
+        assert all(s in sample and re.fullmatch(r'[a-z ]+\|[A-Z2-7]{'+str(v['noise'])+r'}\.',s) for s in lines)
+        assert all(key.title()+'.woff2' in s for s in (page,sample))
     assert not missing,missing
     panel=checked('index.html').read_text(encoding='utf-8')
     assert checked('flight/Slipstream.txt').read_text() in panel

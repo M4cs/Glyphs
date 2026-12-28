@@ -2,6 +2,10 @@
 
 Build the static gallery for `glyphs.maxbridgland.com` from the original arcade package and the matching Neuron labs. The static build uses Node 22 and Python 3.13 with their standard libraries. It works offline and has no deployment step.
 
+## Harbor and Trail
+
+The gallery ships the checked programs from `site/neuron/{harbor,trail}`. The file list and SHA-256 pins are in `art/latent-release.json`. Run `python source/rebuild.py` from the repository root to verify the complete public tree and the original TTFs inside both offline kits. The standalone gallery preview links these two models to the live domain. Their ZIP downloads work independently of the preview. Keep training records, model selection logs, caches and weights outside the release. Preserve the photographer credits, Commons collection attribution, metadata license, Microsoft and WordNet terms whenever replacing a model.
+
 ## Rebuild the preview
 
 Start in `~/glyphs/source/press` and keep the earlier gallery ZIP at `~/glyphs/outputs/glyphs.maxbridgland.com.zip`. Use a Python interpreter with assertions enabled.

@@ -379,3 +379,55 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
  .long .playback .play-all>span span,.long .playback .stop-all span,.long .togglesrc span span{display:none}
 }
 
+/* The opening examples are exact 192 by 128 captures. Fonts load in the editors. */
+.twins{padding:clamp(28px,3vw,44px) 0 clamp(35px,3.7vw,52px);border-bottom:1.5px solid var(--ink)}
+.pair-intro,.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.5vw,40px)}
+.pair-intro{align-items:end;margin-bottom:clamp(25px,2.35vw,37px)}
+.pair-intro h1{font-size:clamp(72px,8.7vw,132px);margin-top:10px}
+.pair-copy{padding-bottom:6px}
+.pair-copy h2{font-size:clamp(29px,3.1vw,49px)}
+.pair-copy p{max-width:50ch;font-size:clamp(17px,1.43vw,22px);letter-spacing:-.035em;line-height:1.36;margin:10px 0 0;color:#4e4d47;text-wrap:pretty}
+.model-card{min-width:0}
+.launch{display:block}
+.plate{background:#101722;color:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px #101722;transition:transform .14s ease}
+.plate img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.prompt-line,.plate-title,.plate-title b,.details,.details a{display:flex;align-items:center}
+.prompt-line{gap:11px;min-height:47px;padding:10px 15px;font:500 clamp(13px,1.1vw,17px)/1.25 var(--mono);letter-spacing:-.022em}
+.prompt-line svg{color:#ff7649;width:20px;height:20px}
+.prompt-line small{font-size:12px;white-space:nowrap;color:#d5dbe6;margin-left:auto}
+.plate-title{margin:22px 0 7px;gap:14px}
+.plate-title h3{font-size:clamp(30px,3vw,46px);line-height:1.08;letter-spacing:-.064em}
+.plate-title span{font-size:clamp(16px,1.4vw,21px);letter-spacing:-.035em;color:#514f47}
+.plate-title b{font-size:15px;letter-spacing:-.026em;gap:12px;line-height:1;white-space:nowrap;font-weight:650;background:var(--accent);padding:14px 17px;border-radius:8px;margin-left:auto}
+.plate-title b,.plate-title b svg{color:#181510}
+.launch:hover .plate{transform:translateY(-3px)}
+.launch:hover b{background:#ff7749}
+.details{justify-content:space-between;gap:8px;flex-wrap:wrap;font:500 13px/1.35 var(--mono);color:#585652;letter-spacing:-.025em}
+.details a{gap:4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a5a39a;color:var(--ink)}
+.details a:hover{color:#ae310d}
+.details svg{width:15px;height:15px}
+#xl-title{font-size:clamp(42px,15cqw,86px);margin:15px 0 0;line-height:1;letter-spacing:-.071em}
+.entry:is([data-id=harbor],[data-id=trail]) img{object-fit:cover;image-rendering:pixelated}
+@media(max-width:1030px){
+ .plate-title{gap:9px}.plate-title b{font-size:14px;gap:6px;padding:12px}.details{font-size:12px}
+ .prompt-line{gap:7px;padding:9px 12px;min-height:43px}.prompt-line small{font-size:11px}
+}
+@media(max-width:840px){
+ .plate-title span{font-size:15px}.plate-title b{padding:11px 10px}.details{align-items:start;flex-direction:column;gap:6px}
+ .prompt-line small{display:none}.pair-intro h1{font-size:9.2vw}.pair-copy p{font-size:16px}.pair-copy h2{font-size:27px}
+}
+@media(max-width:700px){
+ .pair-intro{display:block}.pair-grid{gap:15px}.pair-intro h1{font-size:min(17.5vw,86px)}.pair-copy{padding:0;margin-top:15px}
+ .pair-copy h2{font-size:25px}.pair-copy p{margin-top:5px;max-width:49ch;font-size:16px}
+ .pair-intro{margin-bottom:20px}.twins{padding:25px 0 26px}.plate{border-radius:9px;box-shadow:0 2px #101722}
+ .prompt-line{font-size:11px;letter-spacing:-.03em;line-height:1.22;gap:5px;align-items:start;padding:8px;min-height:44px}
+ .prompt-line svg{width:13px;height:13px}
+ .plate-title{display:block;margin:15px 0 0}.plate-title span{display:block;font-size:15px;margin:2px 0 11px}
+ .plate-title b{margin:0;justify-content:space-between;padding:12px}
+ .details{margin-top:10px;font-size:11px;gap:10px}.details a{text-underline-offset:3px;min-height:27px}
+ .details span{display:none}
+ #xl-title{margin-top:10px}
+}
+@media(max-width:394px){.pair-grid{gap:11px}.details a{font-size:11px}.details svg{display:none}.prompt-line{font-size:10.5px;gap:4px}.plate-title b{font-size:13px;gap:6px}.plate-title h3{font-size:28px}}
+@media(max-width:350px){.prompt-line{min-height:54px}.details{line-height:1.52}.plate-title b{padding:11px 9px}}
+@media(prefers-reduced-motion:reduce){.plate{transition:none}}

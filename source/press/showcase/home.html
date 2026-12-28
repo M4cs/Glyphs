@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f5ee">
-<meta name="description" content="Try Neuron.ttf, a pixel art diffusion model that runs inside a font. Then play a game or build your own with Max Bridgland’s TrueType game engine.">
+<meta name="description" content="Explore Neuron.ttf with Harbor for photo studies and Trail for pixel art. Try the earlier models and Max Bridgland’s TrueType game engine.">
 <meta name="author" content="Max Bridgland">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Glyph Arcade · Neuron.ttf and the TrueType game engine</title>
@@ -16,16 +16,40 @@
 <header class="mast">
  <a class="brand" href="#top" aria-label="Glyph Arcade home">@@BRAND@@<span>Glyph Arcade</span></a>
  <nav aria-label="Highlights">
-   <a href="@@NEURON@@">Neuron.ttf</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
+   <a href="@@HARBOR@@">Harbor</a><a href="@@TRAIL@@">Trail</a><a href="#xl">XL</a><a href="#engine">Game engine</a><a href="#inside">How it works</a>
  </nav>
  <a class="link solid" href="#collection">All experiments @@GRID@@</a>
 </header>
 <main>
- <section class="feature" id="neuron" aria-labelledby="hero-title">
+ <section class="twins" id="neuron" aria-labelledby="hero-title">
+  <div class="pair-intro">
+   <div><div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
+   <h1 id="hero-title">Neuron<em>.ttf</em></h1></div>
+   <div class="pair-copy"><h2>Type a picture.</h2>
+   <p>Each font runs a latent diffusion model. Enter a prompt, then switch the 192 × 128 image back to plain text to see the exact line that made it.</p></div>
+  </div>
+  <div class="pair-grid">
+    <section class="model-card">
+     <a class="launch" href="@@HARBOR@@">
+      <div class="plate"><img src="@@HIMAGE@@" width="192" height="128" fetchpriority="high" alt="A golden dog against a soft purple background"><div class="prompt-line">@@CARET@@<span>a dog</span><small>Seed 13</small></div></div>
+      <div class="plate-title"><h3>Harbor</h3><span>Photo study</span><b>Open Harbor @@ARROW@@</b></div>
+     </a>
+     <div class="details"><span>19 subjects · 16 steps</span><a href="@@ONELINE@@">Change one character @@ARROW@@</a></div>
+    </section>
+    <section class="model-card">
+     <a class="launch" href="@@TRAIL@@">
+      <div class="plate"><img src="@@TIMAGE@@" width="192" height="128" fetchpriority="high" alt="A pixel art wizard eating a blackberry by a river"><div class="prompt-line">@@CARET@@<span>a wizard eating a blackberry</span><small>Seed 107</small></div></div>
+      <div class="plate-title"><h3>Trail</h3><span>Pixel art</span><b>Open Trail @@ARROW@@</b></div>
+     </a>
+     <div class="details"><span>1,093 noun labels · 8 steps</span><a href="@@TPROOF@@">Try without JS @@ARROW@@</a></div>
+    </section>
+  </div>
+ </section>
+ <section class="feature" id="xl" aria-labelledby="xl-title">
    <article>
-     <div class="byline"><i aria-hidden="true"></i> A project by <a href="https://maxbridgland.com/">Max Bridgland</a></div>
-     <h1 id="hero-title">Neuron<em>.ttf</em></h1>
-     <p class="subtitle">A diffusion model inside a font.</p>
+     <div class="byline"><i aria-hidden="true"></i> Earlier editions</div>
+     <h2 id="xl-title">Neuron <em>XL</em></h2>
+     <p class="subtitle">Watch a scene take shape.</p>
      <p class="blurb">Each scene is a line of text. Pick one and press Replay to see noise turn into pixel art.</p>
      <div class="actions">
        @@EDIT@@
@@ -90,6 +114,10 @@
    <div class="primer"><div class="byline"><i aria-hidden="true"></i> OpenType</div><h2 id="how">How it works</h2>@@LANGUAGES@@</div>
    <div>
      <p>A font can join two letters, like <i>f</i> and <i>i</i>, into one shape. These fonts chain thousands of rules together. Each new shape can change what happens next.</p>
+     <h3>Inside Harbor and Trail</h3>
+     <p>The two previews at the top are captures from real fonts. Open either editor to try a prompt. The editor adds a string of seeded noise. The font reads the line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
+     <p>Harbor learned from photos and samples from a larger training model. It knows one subject and one optional cue at a time. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
+     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a></div>
      <h3>From noise to pixels</h3>
      <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After @@STEPS@@ steps, the noise becomes a picture.</p>
      <p>@@COMPOSE@@ Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>

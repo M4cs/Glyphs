@@ -1,8 +1,12 @@
 # Glyphs
 
-Interactive TrueType experiments by Max Bridgland. The gallery opens with Neuron XL turning a line of text into pixel art. Start with the blue toad in **Drive**. Choose **Dream** to put that driver inside a bird’s thought bubble, then **Paint** for a bear painting a rabbit eating a carrot. **Duet**, **Chase** and **Magic** show other ways to combine subjects. Select **Replay** to watch the diffusion passes, choose a step to inspect the image, or use **Text** to reveal the prompt, seed and noise characters. Follow a picture to the editor, or open **Run without JS** to edit the string directly.
+Interactive TrueType experiments by Max Bridgland. The gallery opens with two 192 × 128 latent diffusion fonts. [Harbor](https://glyphs.maxbridgland.com/neuron/harbor/) learned from photographs and a larger offline model. [Trail](https://glyphs.maxbridgland.com/neuron/trail/) combines characters, actions, objects and settings in pixel art. Try changing [one character of a portrait](https://glyphs.maxbridgland.com/neuron/harbor/one.html) with JavaScript off.
 
-The second feature is the TrueType game engine. Play Slipstream, switch the font off to see its input, or build a game in Glyph Studio. The collection has 27 entries including the editable Slipstream film and the earlier models.
+Both editors prepare a line of text containing a prompt and seeded noise. OpenType handles the masked sampling and color drawing. **Copy link** preserves the prompt and seed in the address fragment. **Get .ttf** downloads a ZIP containing the original TrueType font, editor, script-free player, inputs, notices and checksums. Extract it first and open `index.html` or `proof.html`. Each font has a finite vocabulary and can miss or substitute details.
+
+The earlier XL model still runs directly on the gallery page. Start with the blue toad in **Drive**. Choose **Dream** to put that driver inside a bird’s thought bubble, then **Paint** for a bear painting a rabbit eating a carrot. **Duet**, **Chase** and **Magic** show other ways to combine subjects. Select **Replay** to watch the diffusion passes, choose a step to inspect the image, or use **Text** to reveal the prompt, seed and noise characters. Follow a picture to the editor, or open **Run without JS** to edit the string directly.
+
+The second feature is the TrueType game engine. Play Slipstream, switch the font off to see its input, or build a game in Glyph Studio. The collection has 29 entries including the editable Slipstream film and the earlier models.
 
 **[Open Glyphs](https://glyphs.maxbridgland.com/)** · [Railway URL](https://glyphs-production.up.railway.app) · [Manage the deployment](https://railway.com/project/46feb362-bfdb-491f-8823-efc4460cba53/service/c23ac385-0da0-426f-93ec-3eeb58dd06b7?environmentId=4e8a3476-4042-49a1-9735-7845e129b7e3)
 
@@ -18,11 +22,19 @@ Open [the gallery](http://127.0.0.1:8427/) in desktop Chrome or Edge. Serve the 
 
 | Experiment | Local URL |
 | --- | --- |
+| Harbor · 192 × 128 | [Editor](http://127.0.0.1:8427/neuron/harbor/) · [One character](http://127.0.0.1:8427/neuron/harbor/one.html) · [No-script proof](http://127.0.0.1:8427/neuron/harbor/proof.html) |
+| Trail · 192 × 128 | [Editor](http://127.0.0.1:8427/neuron/trail/) · [No-script proof](http://127.0.0.1:8427/neuron/trail/proof.html) |
 | Neuron XL · 72 × 48 | [Editor](http://127.0.0.1:8427/neuron/) · [No-script proof](http://127.0.0.1:8427/neuron/proof.html) |
 | Neuron Ultra · 96 × 64 | [Editor](http://127.0.0.1:8427/neuron/ultra/) · [No-script proof](http://127.0.0.1:8427/neuron/ultra/proof.html) |
 | Neuron Max · 144 × 96 | [Editor](http://127.0.0.1:8427/neuron/max/) · [No-script proof](http://127.0.0.1:8427/neuron/max/proof.html) |
 | Game engine | [Studio](http://127.0.0.1:8427/studio/) · [Dungeon II](http://127.0.0.1:8427/dungeon-ii/) · [Recursor II](http://127.0.0.1:8427/recursor-ii/) |
 | 3D experiments | [Slipstream](http://127.0.0.1:8427/flight/) · [Facet](http://127.0.0.1:8427/facet/) · [Orbit](http://127.0.0.1:8427/orbit/) · [Playable cut](http://127.0.0.1:8427/film/) |
+
+## Verify the latent models
+
+The two self-contained editions are tracked in `site/neuron/harbor` and `site/neuron/trail`. The gallery compiler copies only files pinned by `source/press/showcase/art/latent-release.json`. Its release checks verify every file, the hashes of both original TTFs in the downloads and the noise strings in the proofs. The captures on the gallery open the real editors. No training material is needed to run or rebuild the site.
+
+For an additional browser check, install Playwright for Python, Pillow and Chrome, then run `python source/press/qa/latent.py`. This exercises both editors, script-free rendering, text inspection, share links, the one-character intervention and both offline kits in temporary browser profiles.
 
 ## Rebuild from a clean clone
 
