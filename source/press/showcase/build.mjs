@@ -315,7 +315,7 @@ function output(isLocal){
    XLSTILL:isLocal?url(site+cards.neuron.img,'image/png'):cards.neuron.img,
    ...icons,META:meta,STYLE:style,BRAND:logo,COUNT:order.length,CARDS:items,WALL:contact,EDIT:edit,FLIGHTLINE:esc(string(site+'flight/Slipstream.txt')),
    EDITIONS:editions,TOPICS:topics,
-   HARBOR:route(cards.harbor.route,links.harbor),TRAIL:route(cards.trail.route,links.trail),
+   HARBOR:route(cards.harbor.route,links.harbor),HARBORLAB:route('neuron/harbor-lab/',host+'neuron/harbor-lab/'),TRAIL:route(cards.trail.route,links.trail),
    ONELINE:route(cards.harbor.route,links.harbor)+'one.html',
    HPROOF:route(cards.harbor.route,links.harbor)+'proof.html',TPROOF:route(cards.trail.route,links.trail)+'proof.html',
    TIMAGE:isLocal?url(site+cards.trail.img,'image/png'):cards.trail.img,
