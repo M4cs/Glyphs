@@ -396,6 +396,7 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
 .hb-letter{display:inline-flex;align-items:center;gap:7px;border-bottom:1px solid #aaa99f;font-size:16px;letter-spacing:-.027em;font-weight:540}
 .hb-letter:hover{border-color:#f74f21;color:#ac3010}
 .hb-letter svg{width:16px;height:16px}
+.hb-links{display:flex;flex-wrap:wrap;gap:8px 20px}
 .hb-show{min-width:0}
 .hb-window{overflow:hidden;color:#fffdf6;background:#101722;border-radius:15px;box-shadow:0 3px 0 #070b13;margin:0}
 .hb-terminal,.read-line,.hb-transport,.hb-transport div,.hb-mode span,.hb-transport label,.trail-line{display:flex;align-items:center}
@@ -463,7 +464,7 @@ footer{padding:20px 0;border-top:1px solid var(--line);margin:0;font-size:13px}
  .harbor-lead h2{grid-row:3;font-size:clamp(25px,5.2vw,36px);margin:0}
  .intro-text{grid-row:4;font-size:17px;max-width:50ch;margin:-17px 0 -5px}
  .hb-show{grid-row:5}.harbor-lead .actions{grid-row:6}.hb-stats{grid-row:7;margin:0;gap:22px}.hb-stats div+div{padding-left:22px}
- .hb-stats dt{font-size:12px}.hb-stats dd{font-size:26px}.harbor-lead .hb-letter{display:none}
+ .hb-stats dt{font-size:12px}.hb-stats dd{font-size:26px}.harbor-lead .hb-letter,.harbor-lead .hb-links{display:none}
  .hb-terminal{font-size:16px}.hb-transport label{min-width:41px}
  .next-pair{grid-template-columns:1fr;gap:34px;max-width:650px;margin:auto}
  .next-pair p{max-width:57ch}.next-pair #engine{border-top:1px solid var(--line);padding-top:30px}

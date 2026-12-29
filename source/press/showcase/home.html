@@ -30,7 +30,7 @@
      <p class="intro-text">Type a prompt in Harbor 85. Your browser runs 16 steps of latent diffusion inside the font and turns that line of text into an image.</p>
      <div class="actions">@@TRYHARBOR@@<a class="link plain" href="@@HPROOF@@">@@CODE@@ Run without JS</a></div>
      <dl class="hb-stats"><div><dt>Subjects</dt><dd>85</dd></div><div><dt>Resolution</dt><dd>192 × 128</dd></div><div><dt>Font size</dt><dd>42.6 MB</dd></div></dl>
-     <a class="hb-letter" href="@@ONELINE@@">See what one character changes @@ARROW@@</a>
+     <div class="hb-links"><a class="hb-letter" href="@@ONELINE@@">See what one character changes @@ARROW@@</a><a class="hb-letter" href="@@HARBORLAB@@">Harbor Lab: zones &amp; prompt helper @@ARROW@@</a></div>
    </article>
    @@HARBORSHOW@@
  </section>
@@ -114,7 +114,7 @@
      <h3>Inside Harbor and Trail</h3>
      <p>The Harbor and Trail previews are captures of real font output. Open the editor to see the font run live. The editor adds a sequence of noise characters to your prompt. The font reads that line and fills a 96 × 64 grid with learned codes. Each code draws a two-by-two block of color.</p>
      <p>Harbor 85 recognizes one subject and one optional cue. Its sampler and decoder come from experiments with photos. The new layouts were learned offline from examples made with FLUX.2 [klein] 4B. Trail combines a broader vocabulary with pose and layout rules. Both can miss a detail or repeat a composition.</p>
-     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@ORIGINAL@@">Original Harbor 19 @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varphoto">Harbor source @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varplain">Trail proof source @@ARROW@@</a></div>
+     <div class="links"><a href="@@ONELINE@@">Change a portrait with one letter @@ARROW@@</a><a href="@@HPROOF@@">Harbor without JS @@ARROW@@</a><a href="@@HARBORLAB@@">Harbor Lab @@ARROW@@</a><a href="@@ORIGINAL@@">Original Harbor 19 @@ARROW@@</a><a href="@@TPROOF@@">Trail without JS @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varphoto">Harbor source @@ARROW@@</a><a href="https://github.com/M4cs/Neuron.ttf/tree/research/latent/diffusion/varplain">Trail proof source @@ARROW@@</a></div>
      <h3>From noise to pixels</h3>
      <p>Neuron XL reads a prompt, a four-digit seed and @@NOISECOUNT@@ noise characters. OpenType rules match familiar words to subjects and hand-designed poses. As your browser shapes the text, the font checks each pixel’s neighbors and samples its next value from a table of learned probabilities. After @@STEPS@@ steps, the noise becomes a picture.</p>
      <p>@@COMPOSE@@ Neuron learned a fixed collection of subjects and settings. It can skip an unfamiliar word, substitute a similar subject or leave out a detail.</p>

@@ -7,6 +7,7 @@ import {brand} from './art/brand.mjs'
 import {glyph} from './art/icons.mjs'
 import {transport} from './playhead.mjs'
 import {spotlight} from './harbor.mjs'
+import {buildHarborLab} from './harbor_lab.mjs'
 import {classicLive} from './classic_live.mjs'
 import {verify} from './verify-fonts.mjs'
 import {modelFolder,labRoot,labFolder} from './paths.mjs'
@@ -134,6 +135,10 @@ for(const id of ['harbor','trail','harbor-19']){
  cards[id]={id,tag:'lab',route,img:route+'preview.png',title,info}
  links[id]=host+route
 }
+save('neuron/harbor-lab/index.html',buildHarborLab({
+ harborHtml:string(site+'neuron/harbor/index.html'),
+ firstLine:string(site+'neuron/harbor/inputs/p0.txt').trim()
+}))
 if(ultra){
  const hero='ultra.png'
  cards.ultra={id:'ultra',tag:'lab',route:'neuron/ultra/',img:thumbnail('neuron-ultra',hero),title:'Neuron Ultra',info:'Try the larger '+ultra.w+' × '+ultra.h+' model'}
@@ -310,7 +315,7 @@ function output(isLocal){
    XLSTILL:isLocal?url(site+cards.neuron.img,'image/png'):cards.neuron.img,
    ...icons,META:meta,STYLE:style,BRAND:logo,COUNT:order.length,CARDS:items,WALL:contact,EDIT:edit,FLIGHTLINE:esc(string(site+'flight/Slipstream.txt')),
    EDITIONS:editions,TOPICS:topics,
-   HARBOR:route(cards.harbor.route,links.harbor),TRAIL:route(cards.trail.route,links.trail),
+   HARBOR:route(cards.harbor.route,links.harbor),HARBORLAB:route('neuron/harbor-lab/',host+'neuron/harbor-lab/'),TRAIL:route(cards.trail.route,links.trail),
    ONELINE:route(cards.harbor.route,links.harbor)+'one.html',
    HPROOF:route(cards.harbor.route,links.harbor)+'proof.html',TPROOF:route(cards.trail.route,links.trail)+'proof.html',
    TIMAGE:isLocal?url(site+cards.trail.img,'image/png'):cards.trail.img,
