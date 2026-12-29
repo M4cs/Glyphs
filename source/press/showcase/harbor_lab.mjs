@@ -164,6 +164,36 @@ button[aria-pressed=true],.grid .pick:has(input:checked){background:#161d29;bord
 .diagnosis .bad{color:#982704}
 .scope{font:450 14px/1.5 var(--body);letter-spacing:-.008em;margin-top:6px;color:var(--muted);white-space:pre-line}
 .scope:empty{display:none}
+.lex-diag{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.lex-tokens{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tok{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;font:550 12px/1.3 var(--mono);border:1px solid transparent}
+.tok small{font:500 10.5px/1.2 var(--mono);opacity:.85}
+.tok-subject{background:#161d29;color:#fff;border-color:#161d29}
+.tok-cue-active{background:#e2f3ea;color:#064d36;border-color:#84c8a6}
+.tok-cue-unsupported{background:#fdf0d8;color:#7a4408;border-color:#dfb064}
+.tok-ignored-cue,.tok-ignored-subject{background:#f2efe6;color:#57544d;border:1px dashed #9d998d}
+.tok-ignored-unknown{background:#fdebe6;color:#932607;border:1px dashed #d87a5e}
+.tok-filler{color:#78746c;font:500 12px/1.3 var(--mono);padding:2px 3px}
+.lex-note{font:500 12.5px/1.4 var(--body);color:var(--muted)}
+.lex-suggestions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lex-suggestions .s-label{font:500 11.5px/1.2 var(--mono);color:var(--muted)}
+.lex-suggestions button{font:600 12px/1.2 var(--mono);padding:4px 8px;border-radius:5px;background:#fff5f1;border-color:#f2a085;color:#8c2406}
+.lex-suggestions button:hover{background:#ffdfd4;border-color:#d9542b}
+.filter{display:flex;align-items:center;gap:8px;margin:10px 0}
+.filter input{font:500 15px/20px var(--body);min-width:0;flex:1;border:1px solid #8c8981;background:var(--surface);border-radius:7px;padding:7px 10px}
+.filter small{font:500 12.5px/18px var(--mono);color:var(--muted);flex:none}
+.choices{display:flex;flex-wrap:wrap;gap:5px;max-height:220px;overflow:auto;padding:4px;margin:-4px;scroll-padding:4px}
+.choices button{font:550 13px/1.25 var(--body);padding:4px 8px;border-radius:6px}
+.choices button[hidden]{display:none}
+.cue-tray{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule)}
+.cue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px;font:600 13px/18px var(--body)}
+.cue-head small{font:500 11.5px/16px var(--mono);color:var(--muted)}
+.cue-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.cue-buttons button{font:550 12px/1.2 var(--mono);padding:4px 7px;border-radius:5px}
+.cue-buttons button.is-scenery::after{content:" ·";color:#0d7a56;font-weight:700}
+.cue-buttons button[aria-pressed=true]{background:#161d29;border-color:#161d29;color:var(--mint)}
+.cue-buttons button.is-approx{background:#fdf6e8;border-color:#d9b578;color:#6e3d06}
+.cue-buttons button.is-approx[aria-pressed=true]{background:#6e3d06;border-color:#6e3d06;color:#fff}
 .copy-result{min-width:0;width:100%;font:14px/1.5 var(--mono);background:var(--surface);color:var(--ink);padding:8px;border:1px solid var(--rule);margin-top:12px;border-radius:7px}
 .examples legend{margin-bottom:9px}
 .legend-count{font:500 13px/1 var(--mono);margin-left:7px;color:var(--muted)}
@@ -248,7 +278,7 @@ footer a{text-underline-offset:3px}
 }
 </style>
 <noscript><style>
-#editor,.regions,.examples,.meter,.diagnosis,#replay,.side>p{display:none!important}
+#editor,#regions,#vocabulary,.examples,.meter,.diagnosis,#replay,.side>p{display:none!important}
 .side noscript{display:block;margin:14px 0}
 main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
 @media(max-width:870px){main{grid-template-areas:"side" "view" "extra";grid-template-rows:auto}}
@@ -276,6 +306,11 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
         <label class="live-toggle"><input type="checkbox" id="livePreview" checked>Live preview</label>
       </div>
       <input class="term" id="prompt" type="text" maxlength="132" required spellcheck="false" value="${esc(initialPrompt)}">
+      <div class="lex-diag" id="lexDiag" aria-live="polite">
+        <div class="lex-tokens" id="lexTokens"></div>
+        <div class="lex-suggestions" id="lexSuggestions" hidden></div>
+        <div class="lex-note" id="lexNote"></div>
+      </div>
       <div class="row">
         <label class="seed" for="seed"><small>Seed</small><input id="seed" type="text" inputmode="numeric" maxlength="10" value="0"></label>
         <button id="prev" type="button" aria-label="Previous seed">−</button>
@@ -324,6 +359,22 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
   </fieldset>
 
   <section class="extra">
+    <details id="vocabulary" open>
+      <summary>Explore 85 subjects &amp; compatible cues</summary>
+      <p class="fine">Select a subject (keeps your seed and preserves a compatible cue when possible), then pick a cue to compose a valid Harbor 85 prompt.</p>
+      <div class="filter">
+        <input type="search" id="filter" aria-label="Filter subjects and aliases" placeholder="Filter subjects or aliases (e.g. pelican, bike, rose)" autocomplete="off" spellcheck="false" maxlength="90">
+        <small id="matches" role="status">85 subjects</small>
+      </div>
+      <div class="choices" id="subjectChoices" role="group" aria-label="85 Harbor subjects"></div>
+      <div class="cue-tray" id="cueTray">
+        <div class="cue-head">
+          <span id="cueHeadTitle">Compatible cues</span>
+          <small id="cueHeadMeta">· dot marks scenery-resampling cues</small>
+        </div>
+        <div class="cue-buttons" id="cueButtons" role="group" aria-label="Compatible cues for selected subject"></div>
+      </div>
+    </details>
     <details>
       <summary>How regional noise locking works</summary>
       <p class="fine">Harbor 85 reads a single unbroken line containing the normalized prompt, a vertical bar (<code>|</code>), exactly 12,296 base32 noise characters and a period (<code>.</code>).</p>
@@ -380,6 +431,9 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
   const lockGlobal = $('lockGlobal'), showOverlay = $('showOverlay')
   const compareToggle = $('compareToggle'), variantList = $('variantList')
   const regionStatus = $('regionStatus'), openStandard = $('openStandard')
+  const lexTokens = $('lexTokens'), lexSuggestions = $('lexSuggestions'), lexNote = $('lexNote')
+  const filterInput = $('filter'), matchesEl = $('matches')
+  const subjectChoices = $('subjectChoices'), cueHeadTitle = $('cueHeadTitle'), cueButtons = $('cueButtons')
 
   const GRID_W = 96, GRID_H = 64, HEADER_LEN = 8, CHARS_PER_SITE = 2
   const MAX_VARIANTS = 5
@@ -392,6 +446,8 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
   let timer = 0
   let gridMode = '3x2'
   let locked = new Array(6).fill(false)
+  let currentSubjectId = 5
+  let currentCueName = null
   let currentPhrase = ${JSON.stringify(initialPrompt)}
   let currentSeed = 0
   let currentTape = ''
@@ -516,7 +572,532 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
       (supported.length ? 'Supported cues · ' + supported.join(', ') : 'No supported cues') +
       (environment.length ? '\\nScenery cues · ' + environment.join(', ') : '') +
       (approximate.length ? '\\nApproximate cues · ' + approximate.join(', ') : '')
-    return {message: fields.join('     /     '), support, id: noun.id}
+    return {message: fields.join('     /     '), support, id: noun.id, cue}
+  }
+
+  // Lightweight EN/FR synonym map. Every candidate is filtered at runtime against
+  // spec.words and spec.sky so unsupported suggestions can never appear.
+  const RAW_SYNONYMS = {
+    // English animals & nature
+    hound: ['dog'], mutt: ['dog'], pooch: ['dog'], wolfhound: ['dog', 'wolf'],
+    tabby: ['cat'], moggy: ['cat'], cougar: ['lion'], panther: ['leopard'], cheetah: ['leopard'],
+    jaguar: ['leopard'], grizzly: ['bear'], polar: ['bear', 'snow'], panda: ['red panda'],
+    bambi: ['deer'], elk: ['deer'], moose: ['deer'], buck: ['deer'], doe: ['deer'],
+    hare: ['rabbit'], coney: ['rabbit'], rodent: ['squirrel'], chipmunk: ['squirrel'],
+    hog: ['boar'], stallion: ['horse'], pony: ['horse'], colt: ['horse'], steed: ['horse'],
+    mule: ['horse'], equine: ['horse'], bovine: ['cow'], bull: ['cow'], bison: ['cow'],
+    ox: ['cow'], ram: ['sheep'], mutton: ['sheep'], llama: ['sheep'], billy: ['goat'],
+    pachyderm: ['elephant'], mammoth: ['elephant'], rhino: ['elephant'],
+    ape: ['monkey'], chimp: ['monkey'], gorilla: ['monkey'], baboon: ['monkey'], primate: ['monkey'],
+    prancer: ['deer'], gecko: ['lizard'], iguana: ['lizard'], chameleon: ['lizard'], reptile: ['lizard'],
+    python: ['snake'], cobra: ['snake'], viper: ['snake'], boa: ['snake'], adder: ['snake'],
+    tortoise: ['turtle'], terrapin: ['turtle'], slug: ['snail'],
+    moth: ['butterfly'], insect: ['bee', 'butterfly'], wasp: ['bee'], hornet: ['bee'],
+    hawk: ['eagle'], falcon: ['eagle'], raptor: ['eagle'], crow: ['bird'], raven: ['bird'],
+    sparrow: ['bird'], robin: ['bird'], swan: ['duck'], goose: ['duck'], mallard: ['duck'],
+    stork: ['pelican'], flamingo: ['pelican'], seagull: ['pelican'], seabird: ['pelican'],
+    orcas: ['whale'], orca: ['whale'], dolphin: ['dolphin'], porpoise: ['dolphin'],
+    salmon: ['fish'], trout: ['fish'], tuna: ['fish'], goldfish: ['fish'], carp: ['fish'], koi: ['fish'],
+    shark: ['shark'], jaws: ['shark'], toad: ['toad', 'frog'], tadpole: ['frog'], bullfrog: ['frog'],
+    shroom: ['mushroom'], fungi: ['mushroom'], fungus: ['mushroom'],
+    bloom: ['blossom', 'flower'], floral: ['flowers'], flora: ['flowers'], blossom: ['blossom'],
+    pine: ['tree'], oak: ['tree'], birch: ['tree'], maple: ['tree'], willow: ['tree'], palm: ['tree'],
+    jungle: ['forest'], grove: ['forest'], timber: ['forest'],
+    canyon: ['mountains'], cliff: ['rock', 'mountain'], volcano: ['volcano'], lava: ['volcano'],
+    glacier: ['iceberg'], iceberg: ['iceberg'], berg: ['iceberg'],
+    stream: ['river'], brook: ['river'], pond: ['lake'], lagoon: ['lake'], pool: ['water'],
+    oceanfront: ['beach'], bay: ['beach'], island: ['beach'], tropic: ['beach'],
+    oasis: ['desert'], sahara: ['desert'], wasteland: ['desert'],
+    // Vehicles & architecture
+    vehicle: ['car'], sedan: ['car'], coupe: ['car'], taxi: ['car'], truck: ['bus'], van: ['bus'],
+    coach: ['bus'], shuttle: ['bus'], trolley: ['tram'], subway: ['train'], metro: ['train'],
+    express: ['train'], locomotive: ['train'], chopper: ['helicopter'], heli: ['helicopter'],
+    jetliner: ['airplane'], glider: ['airplane'], blimp: ['balloon'], airship: ['balloon'],
+    yacht: ['ship'], vessel: ['ship'], ferry: ['ship'], steamer: ['ship'], canoe: ['boat'], kayak: ['boat'],
+    moped: ['motorcycle'], scooter: ['motorcycle'], cycle: ['bicycle'], ebike: ['bicycle'],
+    fort: ['castle'], fortress: ['castle'], palace: ['castle'], citadel: ['castle'], tower: ['lighthouse', 'castle'],
+    beacon: ['lighthouse'], home: ['house'], villa: ['house'], chalet: ['house'], hut: ['house'],
+    shrine: ['temple'], mosque: ['temple'], abbey: ['church'], kirk: ['church'],
+    overpass: ['bridge'], viaduct: ['bridge'], arch: ['bridge'],
+    metropolis: ['city'], urban: ['city'], skyline: ['city'], village: ['house', 'city'],
+    mill: ['windmill'], turbine: ['windmill'], grotto: ['cave'], tunnel: ['cave'],
+    // Food
+    pie: ['pizza'], slice: ['pizza'], pastry: ['cake'], dessert: ['cake'], tart: ['cake'],
+    fruit: ['apple'], orchard: ['apple', 'tree'], vine: ['grapes'], berry: ['grapes'],
+    // Cues, weather, lighting, colors, moods
+    crimson: ['red'], ruby: ['red'], maroon: ['red'], scarlet: ['red'],
+    navy: ['blue'], teal: ['blue'], cyan: ['blue'], cobalt: ['blue'], sapphire: ['blue'],
+    lime: ['green'], olive: ['green'], jade: ['green'], mint: ['green'], verdant: ['green'],
+    amber: ['orange'], tangerine: ['orange'], peach: ['orange'],
+    violet: ['purple'], lilac: ['purple'], mauve: ['purple'], indigo: ['purple'], plum: ['purple'],
+    cream: ['white'], pale: ['white'], silver: ['white'], gray: ['dark'], grey: ['dark'],
+    noir: ['black'], ebony: ['black'], obsidian: ['black'],
+    sunlit: ['sunny'], shiny: ['bright'], glowing: ['bright'], vibrant: ['bright'], vivid: ['bright'],
+    moody: ['dark'], gloomy: ['dark'], dusk: ['sunset'], twilight: ['sunset'],
+    mist: ['fog'], haze: ['fog'], foggy: ['fog'], hazy: ['fog'], overcast: ['clouds'],
+    downpour: ['rain'], shower: ['rain'], monsoon: ['rain'], wet: ['rain'],
+    tempest: ['storm'], hurricane: ['storm'], lightning: ['storm'], thunder: ['storm'],
+    frost: ['snow'], blizzard: ['snow'], icy: ['snow'], snowy: ['snow'], freeze: ['winter'],
+    chilly: ['winter'], cold: ['winter'], autumn: ['autumn'], fall: ['autumn'],
+    sunny: ['bright'], warm: ['summer'], hot: ['summer'],
+    galaxy: ['space'], nebula: ['space'], cosmos: ['space'], astronomy: ['space'],
+    nocturne: ['night'], nocturnal: ['night'], evening: ['sunset'],
+    macro: ['closeup'], zoom: ['closeup'], zoomed: ['closeup'], tight: ['closeup'],
+    broad: ['wide'], panoramic: ['wide'], scenic: ['landscape'], vista: ['wide'],
+    tiny: ['baby'], little: ['baby'], small: ['baby'], young: ['baby'], cute: ['baby'],
+    solo: ['single'], lone: ['single'], flock: ['many'], herd: ['many'], swarm: ['many'],
+    nap: ['sleeping'], snooze: ['sleeping'], rest: ['resting'], relax: ['resting'],
+    sprint: ['running'], dash: ['running'], gallop: ['running'], chase: ['hunting'],
+    leap: ['jumping'], hop: ['jumping'], soar: ['flying'], glide: ['flying'],
+    stroll: ['walking'], wander: ['walking'], graze: ['eating'], nibble: ['eating'],
+    float: ['swimming'], splash: ['swimming'], dive: ['swimming'],
+    northern: ['aurora'], polarlight: ['aurora'], borealis: ['aurora'],
+    // Common French terms (diacritics folded automatically)
+    chat: ['cat'], chaton: ['kitten'], chien: ['dog'], chiot: ['puppy'],
+    renard: ['fox'], loup: ['wolf'], ours: ['bear'], cerf: ['deer'],
+    lapin: ['rabbit'], ecureuil: ['squirrel'], cheval: ['horse'], poulain: ['horse'],
+    vache: ['cow'], mouton: ['sheep'], agneau: ['sheep'], chevre: ['goat'],
+    cochon: ['boar'], lion: ['lion'], tigre: ['tiger'], leopard: ['leopard'],
+    singe: ['monkey'], elephant: ['elephant'], girafe: ['giraffe'], zebre: ['zebra'],
+    raton: ['raccoon'], loutre: ['otter'], hibou: ['owl'], chouette: ['owl'],
+    aigle: ['eagle'], oiseau: ['bird'], canard: ['duck'], manchot: ['penguin'],
+    pingouin: ['penguin'], baleine: ['whale'], requin: ['shark'], dauphin: ['dolphin'],
+    poisson: ['fish'], grenouille: ['frog'], crapaud: ['toad'], tortue: ['turtle'],
+    lezard: ['lizard'], serpent: ['snake'], escargot: ['snail'], abeille: ['bee'],
+    papillon: ['butterfly'], libellule: ['dragonfly'], pelicans: ['pelican'],
+    champignon: ['mushroom'], fleur: ['flowers'], marguerite: ['daisy'], pissenlit: ['dandelion'],
+    tournesol: ['sunflower'], tulipe: ['tulip'], arbre: ['tree'], foret: ['forest'],
+    bois: ['forest'], montagne: ['mountain'], montagnes: ['mountains'], volcan: ['volcano'],
+    cascade: ['waterfall'], riviere: ['river'], fleuve: ['river'], lac: ['lake'],
+    mer: ['ocean'], ocean: ['ocean'], plage: ['beach'], desert: ['desert'],
+    dune: ['desert'], grotte: ['cave'], iceberg: ['iceberg'], prairie: ['field'],
+    jardin: ['garden'], ville: ['city'], rue: ['street'], route: ['road'],
+    pont: ['bridge'], chateau: ['castle'], eglise: ['church'], cathedrale: ['church'],
+    maison: ['house'], cabane: ['house'], phare: ['lighthouse'], moulin: ['windmill'],
+    voiture: ['car'], velo: ['bicycle'], moto: ['motorcycle'], camion: ['bus'],
+    tramway: ['tram'], avion: ['airplane'], helicoptere: ['helicopter'], bateau: ['boat'],
+    navire: ['ship'], ballon: ['balloon'], montgolfiere: ['balloon'],
+    pomme: ['apple'], raisin: ['grapes'], gateau: ['cake'],
+    neige: ['snow'], pluie: ['rain'], brouillard: ['fog'], brume: ['fog'],
+    nuage: ['clouds'], nuages: ['clouds'], orage: ['storm'], tempete: ['storm'],
+    ciel: ['sky'], etoile: ['stars'], etoiles: ['stars'], espace: ['space'],
+    lune: ['moon'], soleil: ['sunny'], coucher: ['sunset'], aube: ['sunrise'],
+    aurore: ['aurora'], arcenciel: ['rainbow'],
+    nuit: ['night'], jour: ['bright'], sombre: ['dark'], noir: ['black'],
+    blanc: ['white'], rouge: ['red'], bleu: ['blue'], vert: ['green'],
+    jaune: ['yellow'], violet: ['purple'], rose: ['pink'],
+    hiver: ['winter'], printemps: ['spring'], ete: ['summer'], automne: ['autumn'],
+    bebe: ['baby'], petit: ['baby'], seul: ['single'], deux: ['pair'], groupe: ['many'],
+    dort: ['sleeping'], dortoir: ['sleeping'], nage: ['swimming'], court: ['running'],
+    saute: ['jumping'], vole: ['flying'], mange: ['eating'], marche: ['walking'],
+    assis: ['sitting'], debout: ['standing'], joue: ['playing'],
+    proche: ['closeup'], portrait: ['closeup'], large: ['wide'], paysage: ['landscape'],
+    rocher: ['rock'], sous: ['underwater'],
+  }
+
+  const fold = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
+  const isValidVocab = w => Object.hasOwn(spec.words, w) || Object.hasOwn(spec.sky, w)
+  const SYNONYMS = {}
+  for (const [k, list] of Object.entries(RAW_SYNONYMS)) {
+    const clean = list.filter(item => item.split(' ').every(isValidVocab))
+    if (clean.length) SYNONYMS[fold(k)] = clean
+  }
+  const ALL_WORDS = Object.keys(spec.words)
+  const ALL_CUES = Object.keys(spec.sky)
+  const ALL_VOCAB = [...new Set([...ALL_WORDS, ...ALL_CUES])]
+
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 3
+    const m = a.length, n = b.length
+    const dp = new Array(n + 1)
+    for (let j = 0; j <= n; j++) dp[j] = j
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0]
+      dp[0] = i
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j]
+        dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1])
+        prev = tmp
+      }
+    }
+    return dp[n]
+  }
+
+  function suggestFor(rawWord, activeSubjectId) {
+    const f = fold(rawWord)
+    if (!f) return []
+    const out = []
+    const push = w => { if (w && !out.includes(w) && out.length < 4) out.push(w) }
+    if (Object.hasOwn(SYNONYMS, f)) {
+      for (const c of SYNONYMS[f]) push(c)
+    }
+    const supportedSet = activeSubjectId !== null ? new Set(Object.keys(spec.summaries[activeSubjectId].forms)) : null
+    if (out.length < 3 && f.length >= 3) {
+      const candidates = []
+      for (const v of ALL_VOCAB) {
+        if (v === f) continue
+        const d = editDistance(f, v)
+        if (d <= (f.length >= 5 ? 2 : 1) || (f.length >= 4 && v.startsWith(f) && v.length - f.length <= 4)) {
+          let bonus = 0
+          if (supportedSet && Object.hasOwn(spec.sky, v) && supportedSet.has(spec.atmospheres[spec.sky[v]])) bonus = -0.5
+          candidates.push({v, score: d + bonus + (v.startsWith(f) ? -0.2 : 0)})
+        }
+      }
+      candidates.sort((a, b) => a.score - b.score || a.v.length - b.v.length)
+      for (const c of candidates) push(c.v)
+    }
+    return out
+  }
+
+  const FILLER_RE = /^(a|an|the|of|at|with|in|by|on|against|to|from|above|near|beside|up)$/
+
+  function analyzePrompt(rawText, n) {
+    const matches = [...rawText.matchAll(/[a-zA-Z\\u00C0-\\u017F]+/g)]
+    const asciiPhrase = rawText.toLowerCase().replace(/[^a-z]+/g, ' ').trim()
+    const hasHotAir = /\\bhot air balloons?\\b/.test(asciiPhrase)
+    const rawItems = matches.map((m, idx) => ({
+      idx, raw: m[0], low: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length,
+      role: 'unknown', reason: '', token: null, merged: null,
+    }))
+    const tokEntries = []
+    for (const item of rawItems) {
+      const isAscii = /^[a-z]+$/.test(item.low)
+      const t = isAscii ? token(item.low) : null
+      if (t) {
+        item.token = {noun: t.noun, id: t.id, word: t.word, items: [item]}
+        tokEntries.push(item.token)
+      } else if (isAscii && (item.low === 'air' || item.low === 'hot') && hasHotAir) {
+        item.role = 'subject-part'
+        item.reason = 'Part of compound subject hot air balloon'
+      } else if (isAscii && FILLER_RE.test(item.low)) {
+        item.role = 'filler'
+        item.reason = 'Filler word skipped by the font'
+      } else {
+        item.role = 'ignored-unknown'
+        item.reason = isAscii ? 'Not in Harbor 85 vocabulary' : 'Non-ASCII characters stripped before shaping'
+      }
+    }
+
+    const merged = []
+    for (let i = 0; i < tokEntries.length; i++) {
+      const m = names.find(([a, b]) => same(a, tokEntries[i]) && same(b, tokEntries[i + 1]))
+      if (!m) {
+        merged.push(tokEntries[i])
+      } else {
+        const combo = {noun: true, id: m[2], word: tokEntries[i].word + ' ' + tokEntries[i + 1].word, items: [...tokEntries[i].items, ...tokEntries[i + 1].items]}
+        merged.push(combo)
+        if (m[3] !== undefined) {
+          merged.push({noun: false, id: m[3], word: tokEntries[i].word, items: []})
+        }
+        i++
+      }
+    }
+    for (let i = merged.length - 1; i > 0; i--) {
+      const t = merged[i]
+      if (t.noun && merged[i - 1].noun && loc.has(t.id)) {
+        t.noun = false
+        t.id = loc.get(t.id)
+      }
+    }
+    const actor = i => merged[i]?.noun && spec.actorFirst.includes(merged[i].id)
+    const cueAt = i => merged[i]?.noun === false
+    for (let i = merged.length - 1; i >= 0; i--) {
+      const t = merged[i]
+      if (t.noun && loc.has(t.id) && (actor(i + 1) || (cueAt(i + 1) && actor(i + 2)) || (actor(i - 2) && cueAt(i - 1)))) {
+        t.noun = false
+        t.id = loc.get(t.id)
+      }
+    }
+    for (let i = merged.length - 2; i >= 0; i--) {
+      if (!cueAt(i)) continue
+      const j = cueAt(i + 1) ? i + 1 : i + 2
+      if (!cueAt(j)) continue
+      const x = merged[i].id, y = merged[j].id
+      const combo = spec.combinations.find(([a, b]) => x === a && y === b || y === a && x === b)
+      if (combo) { merged[i].id = combo[2]; merged[i].also = merged[j] }
+    }
+
+    const noun = merged.find(t => t.noun)
+    const attr = merged.find(t => !t.noun)
+    const activeCue = attr ? spec.atmospheres[attr.id] : null
+    const summary = noun ? spec.summaries[noun.id] : null
+
+    for (const t of merged) {
+      if (t === noun) {
+        for (const it of t.items) {
+          it.role = 'subject'
+          it.reason = 'Active subject · ' + spec.display[noun.id]
+          it.badgeLabel = 'subject: ' + spec.display[noun.id]
+        }
+      } else if (t === attr || t === attr?.also) {
+        let role = 'cue-active', reason = 'Cue: ' + activeCue, badgeLabel = 'cue: ' + activeCue
+        if (!noun) {
+          reason = 'Cue: ' + activeCue + ' (add a subject)'
+        } else if (summary.fallback[activeCue]) {
+          reason = 'approx → ' + summary.fallback[activeCue]
+          badgeLabel = activeCue + ' → ' + summary.fallback[activeCue]
+        } else if (!Object.hasOwn(summary.changes, activeCue)) {
+          role = 'cue-unsupported'
+          reason = 'Unsupported cue for ' + spec.display[noun.id]
+          badgeLabel = 'ignored for ' + spec.display[noun.id]
+        } else {
+          const styled = summary.changes[activeCue] & (1 << (n & 31))
+          if (summary.scenery.includes(activeCue)) {
+            reason = styled ? 'changes style & scenery' : 'resamples scenery'
+          } else {
+            reason = styled ? 'changes style' : 'same style for seed ' + n
+          }
+          badgeLabel = activeCue + ' · ' + reason
+        }
+        for (const it of t.items) {
+          it.role = role
+          it.reason = reason
+          it.badgeLabel = badgeLabel
+        }
+      } else if (t.noun) {
+        for (const it of t.items) {
+          it.role = 'ignored-subject'
+          it.reason = 'Extra subject ignored — font reads only 1 subject'
+          it.badgeLabel = 'extra subject'
+        }
+      } else {
+        for (const it of t.items) {
+          it.role = 'ignored-cue'
+          it.reason = '2nd cue ignored — font reads only the first cue'
+          it.badgeLabel = '2nd cue ignored'
+        }
+      }
+    }
+
+    // Attach 1-click suggestions for unknown words and unsupported cues
+    const suggestions = []
+    for (const item of rawItems) {
+      if (item.role === 'ignored-unknown') {
+        const cands = suggestFor(item.raw, noun ? noun.id : null)
+        for (const c of cands) suggestions.push({item, replacement: c, kind: 'replace'})
+      } else if (item.role === 'cue-unsupported' && noun) {
+        const cands = suggestFor(item.raw, noun.id).filter(c =>
+          Object.hasOwn(spec.sky, c) && Object.hasOwn(summary.forms, spec.atmospheres[spec.sky[c]])
+        )
+        for (const c of cands) suggestions.push({item, replacement: c, kind: 'cue'})
+      }
+    }
+    if (noun && activeCue && !summary.fallback[activeCue] && !Object.hasOwn(summary.changes, activeCue)) {
+      const altCues = Object.keys(summary.forms).slice(0, 3)
+      const attrItem = attr?.items?.[0]
+      if (attrItem) {
+        for (const c of altCues) {
+          if (!suggestions.some(s => s.item === attrItem && s.replacement === c)) {
+            suggestions.push({item: attrItem, replacement: c, kind: 'compatible'})
+          }
+        }
+      }
+    }
+
+    // Fix 'hot'/'air' if balloon wasn't the active subject
+    if (hasHotAir) {
+      for (const item of rawItems) {
+        if (item.role === 'subject-part') {
+          if (noun && noun.id === 84) {
+            item.role = 'subject'
+            item.badgeLabel = 'part of hot air balloon'
+          } else {
+            item.role = 'ignored-subject'
+            item.badgeLabel = 'ignored'
+          }
+        }
+      }
+    }
+
+    return {
+      phrase: asciiPhrase,
+      items: rawItems,
+      activeSubjectId: noun ? noun.id : null,
+      activeCue,
+      suggestions: suggestions.slice(0, 6),
+    }
+  }
+
+  function renderLexDiag() {
+    const n = /^\\d{1,10}$/.test(seed.value) ? Number(seed.value) : currentSeed
+    const info = analyzePrompt(prompt.value, n)
+    lexTokens.innerHTML = ''
+    if (info.items.length === 0) {
+      const empty = document.createElement('span')
+      empty.className = 'lex-note'
+      empty.textContent = 'Type a subject (e.g. "a fox in snow") to inspect lexical tokens.'
+      lexTokens.append(empty)
+      lexSuggestions.hidden = true
+      lexNote.textContent = ''
+      return info
+    }
+
+    for (const item of info.items) {
+      if (item.role === 'filler') {
+        const span = document.createElement('span')
+        span.className = 'tok-filler'
+        span.title = item.reason
+        span.textContent = item.raw
+        lexTokens.append(span)
+        continue
+      }
+      const badge = document.createElement('span')
+      badge.className = 'tok tok-' + item.role
+      badge.title = item.reason
+      const word = document.createElement('strong')
+      word.textContent = item.raw
+      badge.append(word)
+      const tag = document.createElement('small')
+      if (item.role === 'subject') tag.textContent = item.badgeLabel || 'subject'
+      else if (item.role === 'cue-active') tag.textContent = item.badgeLabel || 'cue'
+      else if (item.role === 'cue-unsupported') tag.textContent = 'ignored cue'
+      else if (item.role === 'ignored-cue') tag.textContent = '2nd cue'
+      else if (item.role === 'ignored-subject') tag.textContent = 'extra subject'
+      else tag.textContent = 'unknown'
+      badge.append(tag)
+      lexTokens.append(badge)
+    }
+
+    lexSuggestions.innerHTML = ''
+    if (info.suggestions.length) {
+      lexSuggestions.hidden = false
+      const lbl = document.createElement('span')
+      lbl.className = 's-label'
+      lbl.textContent = 'Try:'
+      lexSuggestions.append(lbl)
+      for (const sug of info.suggestions) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.dataset.replace = sug.item.raw
+        btn.dataset.with = sug.replacement
+        btn.textContent = sug.item.raw + ' → ' + sug.replacement
+        btn.onclick = () => {
+          const val = prompt.value
+          prompt.value = (val.slice(0, sug.item.start) + sug.replacement + val.slice(sug.item.end)).replace(/\\s+/g, ' ').trim()
+          go()
+        }
+        lexSuggestions.append(btn)
+      }
+    } else {
+      lexSuggestions.hidden = true
+    }
+
+    if (info.activeSubjectId === null) {
+      lexNote.textContent = 'No recognized subject yet — pick one below or apply a suggestion.'
+    } else {
+      const ignored = info.items.filter(i => i.role.startsWith('ignored') || i.role === 'cue-unsupported')
+      if (ignored.length === 0) {
+        lexNote.textContent = 'All tokens active for Harbor 85.'
+      } else {
+        const reasons = []
+        if (info.items.some(i => i.role === 'ignored-cue')) reasons.push('2nd cue ignored by the font')
+        if (info.items.some(i => i.role === 'ignored-subject')) reasons.push('extra subject ignored')
+        if (info.items.some(i => i.role === 'cue-unsupported')) reasons.push('cue unsupported for ' + spec.display[info.activeSubjectId])
+        if (info.items.some(i => i.role === 'ignored-unknown')) reasons.push('unknown word(s) skipped')
+        lexNote.textContent = reasons.join(' · ') + '.'
+      }
+    }
+    return info
+  }
+
+  const PRE_ADJ_CUES = new Set([
+    'wide', 'bright', 'dark', 'green', 'red', 'pink', 'yellow', 'white', 'blue', 'orange', 'purple', 'black',
+    'single', 'many', 'baby', 'flying', 'perched', 'sitting', 'eating', 'sleeping', 'swimming', 'running',
+    'jumping', 'walking', 'playing', 'standing', 'hunting', 'resting', 'yawning', 'aerial',
+  ])
+  function article(word) {
+    return /^[aeiou]/i.test(word) ? 'an' : 'a'
+  }
+  function composePrompt(subjectId, cueName) {
+    const base = spec.prompts[subjectId]
+    const disp = spec.display[subjectId]
+    if (!cueName) return base
+    if (cueName === 'closeup') return 'a closeup of ' + base
+    if (cueName === 'front') return base + ' facing front'
+    if (cueName === 'profile') return base + ' in profile'
+    if (cueName === 'pair') return base + ' pair'
+    if (cueName === 'many') return 'many ' + disp
+    if (cueName === 'aurora') return base + ' under the aurora'
+    if (cueName === 'underwater') return base + ' underwater'
+    if (cueName === 'sunrise') return base + ' at dawn'
+    if (cueName === 'sunset') return base + ' at sunset'
+    if (cueName === 'rock') return base + ' on rock'
+    if (cueName === 'blossom') return base + ' with blossom'
+    const form = spec.summaries[subjectId]?.forms?.[cueName]
+    if (cueName === disp && form && Object.hasOwn(spec.sky, form)) return article(form) + ' ' + form + ' ' + disp
+    if (PRE_ADJ_CUES.has(cueName)) {
+      if (subjectId === 5 && cueName === 'red') return base
+      return article(cueName) + ' ' + cueName + ' ' + disp
+    }
+    return base + ' in ' + cueName
+  }
+
+  const labelAliases = spec.display.map(t => [t.toLowerCase()])
+  for (const [w, i] of Object.entries(spec.words)) labelAliases[i].push(w)
+  for (const [a, b, i] of spec.names) labelAliases[i].push(a + ' ' + b)
+  const subjectOrder = spec.display.map((name, id) => ({name, id})).sort((a, b) => a.name.localeCompare(b.name))
+  const subjectBtnEls = []
+  for (const {name, id} of subjectOrder) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.dataset.subject = String(id)
+    btn.textContent = name
+    btn.setAttribute('aria-pressed', String(id === currentSubjectId))
+    btn.onclick = () => {
+      const keepCue = currentCueName && Object.hasOwn(spec.summaries[id].forms, currentCueName) ? currentCueName : null
+      prompt.value = composePrompt(id, keepCue)
+      go()
+      if (matchMedia('(max-width:870px)').matches) $('editor').scrollIntoView()
+    }
+    subjectChoices.append(btn)
+    subjectBtnEls.push(btn)
+  }
+
+  function renderExplorer(subjectId, activeCue) {
+    for (const btn of subjectBtnEls) {
+      btn.setAttribute('aria-pressed', String(+btn.dataset.subject === subjectId))
+    }
+    const {styles, forms, scenery, fallback} = spec.summaries[subjectId]
+    cueHeadTitle.textContent = 'Compatible cues for ' + spec.display[subjectId] + ' (' + styles + ' style' + (styles === 1 ? '' : 's') + ')'
+    cueButtons.innerHTML = ''
+    const noneBtn = document.createElement('button')
+    noneBtn.type = 'button'
+    noneBtn.dataset.cue = ''
+    noneBtn.textContent = 'none'
+    noneBtn.setAttribute('aria-pressed', String(!activeCue))
+    noneBtn.onclick = () => {
+      prompt.value = spec.prompts[subjectId]
+      go()
+    }
+    cueButtons.append(noneBtn)
+    for (const [cueName, displayForm] of Object.entries(forms)) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.cue = cueName
+      const isApprox = Object.hasOwn(fallback, cueName)
+      const isScenery = scenery.includes(cueName) && !isApprox
+      if (isScenery) btn.classList.add('is-scenery')
+      if (isApprox) btn.classList.add('is-approx')
+      btn.textContent = isApprox ? cueName + ' → ' + fallback[cueName] : cueName
+      btn.title = isApprox ? 'Approximate cue mapped to ' + fallback[cueName] : (isScenery ? 'Resamples scenery (' + displayForm + ')' : displayForm)
+      btn.setAttribute('aria-pressed', String(activeCue === cueName))
+      btn.onclick = () => {
+        prompt.value = composePrompt(subjectId, cueName)
+        go()
+      }
+      cueButtons.append(btn)
+    }
+  }
+
+  filterInput.oninput = () => {
+    const term = filterInput.value.toLowerCase().trim().replace(/\\s+/g, ' ')
+    let count = 0
+    for (const btn of subjectBtnEls) {
+      btn.hidden = !labelAliases[+btn.dataset.subject].some(t => t.includes(term))
+      if (!btn.hidden) count++
+    }
+    matchesEl.textContent = count ? count + ' subject' + (count === 1 ? '' : 's') : 'No matches'
+    subjectChoices.scrollTop = 0
   }
 
   function step(i) {
@@ -768,23 +1349,31 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
     hint.classList.remove('bad')
     hint.textContent = live ? 'Updating preview…' : 'Live preview is off. Press Enter or Generate to apply edits.'
   }, 230)
+  prompt.addEventListener('input', () => renderLexDiag())
+  seed.addEventListener('input', () => renderLexDiag())
 
   function go(preview = false) {
     cancelPreview()
     const phrase = prompt.value.toLowerCase().replace(/[^a-z]+/g, ' ').trim()
     const n = Number(seed.value)
     if (!/^\\d{1,10}$/.test(seed.value) || n > 4294967295) {
+      renderLexDiag()
       return alert('Use a whole seed from 0 to 4294967295. The displayed line is unchanged.', true)
     }
     const diag = diagnosis(phrase, n)
     if (!diag) {
       pause()
+      renderLexDiag()
       return alert('No supported subject. Try a known label from Harbor 85. The displayed line is unchanged.', true)
     }
     pause()
     raw.checked = false
     step(16)
+    currentSubjectId = diag.id
+    currentCueName = diag.cue
+    renderExplorer(diag.id, diag.cue)
     if (preview && phrase === currentPhrase && n === currentSeed && currentTape) {
+      renderLexDiag()
       alert(diag.message, false, diag.support)
       return
     }
@@ -797,6 +1386,7 @@ main{grid-template-areas:"side view" "extra view";grid-template-rows:auto 1fr}
       prompt.value = phrase
       seed.value = String(n)
     }
+    renderLexDiag()
     for (const button of list) {
       const [p, v] = spec.examples[Number(button.dataset.choice)]
       button.setAttribute('aria-pressed', String(p === phrase && n === v))
